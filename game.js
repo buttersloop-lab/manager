@@ -162,8 +162,10 @@ function showPost(q){
 /* ---------- προπόνηση / αγορά / συνέντευξη ---------- */
 var TRAIN=[['tac','Τακτική','Πίνακας, βελάκια, βίντεο. Δεχόμαστε λιγότερα.'],['fit','Φυσική κατάσταση','Ανηφόρες μέχρι να βγάλουν την ψυχή τους. Δυνατό τελευταίο τέταρτο.'],['set','Στημένα','Ο Ντεσπόντοφ σεντράρει, ο Ζίβκοβιτς εκτελεί, οι άλλοι κοιτάνε. Περισσότερα γκολ από κόρνερ και φάουλ.'],['rest','Ξεκούραση','Σάουνα και τάβλι. Γυρίζει ένας τραυματίας νωρίτερα, τα αποδυτήρια χαίρονται.']];
 function screen(img,title,text,opts,cb){
- el(head().replace(/ΩΣ ΤΟ ΜΑΤΣ<b>\d+<\/b>/,'ΠΡΙΝ ΤΟ ΜΑΤΣ')+'<div class="txt">'+text+'</div><div class="stage" style="height:auto"><div class="card" style="position:relative;left:auto;margin:0 auto;height:auto;cursor:default"><img src="img/c/'+img+'.webp" style="position:relative;height:300px" alt=""><div class="nm" style="position:relative">'+title+'</div></div></div><div class="opts">'+opts.map(function(o,i){return '<button data-i="'+i+'"><b>'+o[0]+'</b>'+(o[1]?'<small>'+o[1]+'</small>':'')+'</button>'}).join('')+'</div>');
- [].forEach.call(M.querySelectorAll('.opts button'),function(b){b.onclick=function(){snd('karta_swipe',.5);cb(+b.dataset.i)}});
+ // στατική οθόνη επιλογής: μικρή εικόνα δίπλα στο κείμενο, ώστε οι επιλογές να φαίνονται χωρίς σκρολάρισμα
+ el(head().replace(/ΩΣ ΤΟ ΜΑΤΣ<b>\d+<\/b>/,'ΠΡΙΝ ΤΟ ΜΑΤΣ')+'<div class="scr"><img src="img/c/'+img+'.webp" alt=""><div><b>'+title+'</b><p>'+text+'</p></div></div><div class="opts">'+opts.map(function(o,i){return '<button data-i="'+i+'"><b>'+o[0]+'</b>'+(o[1]?'<small>'+o[1]+'</small>':'')+'</button>'}).join('')+'</div>');
+ var done=false;
+ [].forEach.call(M.querySelectorAll('.opts button'),function(b){b.onclick=function(){if(done)return;done=true;snd('karta_swipe',.5);cb(+b.dataset.i)}});
 }
 function training(){
  screen('lisi_proponisi','ΠΡΟΠΟΝΗΣΗ','Τι δουλεύουμε αυτή τη βδομάδα, κόουτς;',TRAIN.map(function(t){return [t[1],t[2]]}),function(i){
