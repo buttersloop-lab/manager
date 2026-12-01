@@ -8,6 +8,7 @@ var ICON={k:'M23 4c-4 0-7 3-7 7s3 7 7 7 7-3 7-7-3-7-7-7zM9 44c0-9 6-16 14-16s14 
 var TACT={T01:'ΟΛΟΙ ΜΠΡΟΣΤΑ',T02:'ΜΕΙΝΕΤΕ ΠΙΣΩ',T03:'ΣΤΑ ΜΝΗΜΑΤΑ Η ΜΠΑΛΑ',T04:'ΦΑΤΕ ΤΟΥΣ',T05:'ΓΙΟΜΟ',T06:'ΠΡΕΣΙΝΓΚ ΨΗΛΑ',T07:'ΚΡΑΤΑ ΤΗΝ ΜΠΑΛΑ',T08:'ΠΑΝΩ ΣΤΟΝ ΔΙΑΙΤΗΤΗ',T09:'3-5-2',T10:'ΣΤΗΝ ΚΟΝΤΡΑ',T11:'ΠΕΝΤΑΔΑ ΑΛΛΑΓΩΝ',T12:'ΞΕΣΗΚΩΝΟΥΜΕ ΤΗΝ ΚΕΡΚΙΔΑ'};
 var GOODJ=['J01','J02','J03','J04','J10'],BADJ=['J05','J06','J07','J09'];
 /* τζόκερ με πρωταγωνιστή παίκτη: παίζονται μόνο αν ο παίκτης είναι στην ενδεκάδα */
+var JDESC={J01:'Ο Τσάλοφ βάζει τρία γκολ.',J02:'Γκολ με το ξεκίνημα του δεύτερου ημιχρόνου.',J03:'Πέναλτι υπέρ μας στο 90΄, το εκτελεί ο Ζίβκοβιτς.',J04:'Για δύο δεκάλεπτα πολύ περισσότερες πιθανότητες να βάλουμε γκολ.',J05:'Αυτογκόλ.',J06:'Γκολ του αντιπάλου.',J07:'Τραυματισμός βασικού.',J09:'Γκολ του αντιπάλου από απίθανη τύχη.',J10:'Ο Ντεσπόντοφ σκοράρει απευθείας από κόρνερ.',J11:'Το VAR ακυρώνει γκολ μας.',J12:'Σε αυτό το ματς το VAR δεν ακυρώνει κανένα γκολ μας.'};
 var JPRO={J01:'chalov',J02:'ndiaye',J03:'zivko',J10:'despodov'};
 var JNAME={J01:'Χατ τρικ',J02:'Γκολ από τα αποδυτήρια',J03:'Πέναλτι στο 90\'',J04:'Η Παναγιά μαζί μας',J05:'Αυτογκόλ',J06:'Κοιμήθηκε η άμυνα',J07:'Τραυματισμός',J08:'Δεν ήθελε η Παναγιά',J09:'Η μπάλα χτυπούσε στα καλώδια κι έμπαινε γκολ',J10:'Γκολ απευθείας από κόρνερ',J11:'Πήγε στο μόνιτορ',J12:'Το VAR είχε κόλλημα'};
 var GOALR={ndiaye:'R01',despodov:'R02',zivko:'R03',banza:'R19',baba:'R20',pelkas:'R21',mythou:'R22',kamara:'R23',kenny:'R24'};
@@ -405,7 +406,7 @@ function phase(){
  $('nx').disabled=true;$('nx').textContent='ΠΑΙΖΕΤΑΙ…';updHand();
  status(MT.ph===0?'Σέντρα!':MT.ph===4?'Ξεκινάει το δεύτερο ημίχρονο.':'Συνεχίζουμε.');
  if(MT.jflip){var jf=MT.jflip;MT.jflip=null;MT.rev=MT.rev||{};MT.rev[jf]=1;lg((s0+1)+"' ΤΖΟΚΕΡ: "+JNAME[jf]+'!');updLog();
-  return show('img/k/'+jf+'.webp|flip','ΤΖΟΚΕΡ: '+JNAME[jf]+'!'+(jf==='J03'?' Το πέναλτι έρχεται στο 90\'.':jf==='J02'&&MT.ph<4?' Γκολ στο 46\'.':''),(GOODJ.indexOf(jf)>=0||jf==='J12')?'gkol_mikro_gipedo':'ooh_xameni',4500,function(){tick(s0,s1)})}
+  return show('img/k/'+jf+'.webp|flip','ΤΖΟΚΕΡ: '+JNAME[jf]+'! '+(JDESC[jf]||''),(GOODJ.indexOf(jf)>=0||jf==='J12')?'gkol_mikro_gipedo':'ooh_xameni',4500,function(){tick(s0,s1)})}
  tick(s0,s1);
 }
 function tick(mn,end){
@@ -465,10 +466,11 @@ function show(img,cap,sound,ms,cb){
  var o=document.createElement('div');o.className='ov';
  var fl=img&&img.indexOf('|flip')>0;if(fl)img=img.split('|')[0];
  o.innerHTML=(img?'<img src="'+(fl?'img/k/BACK_TZOKER.webp':img)+'" alt="">':'')+'<div class="ovc">'+(fl?'Τζόκερ…':cap)+'</div><small>πάτα για συνέχεια</small>';
- if(fl){var im=o.querySelector('img');setTimeout(function(){im.classList.add('flip');setTimeout(function(){im.src=img;o.querySelector('.ovc').textContent=cap.replace(/<[^>]+>/g,'')},250)},900)}
+ var ready=!fl;
+ if(fl){var im=o.querySelector('img');setTimeout(function(){im.classList.add('flip');setTimeout(function(){im.src=img;o.querySelector('.ovc').textContent=cap.replace(/<[^>]+>/g,'');ready=true;setTimeout(close,Math.max(ms||0,4500))},250)},700)}
  document.body.appendChild(o);var done=false;
- var close=function(){if(done)return;done=true;o.classList.add('out');setTimeout(function(){o.remove();cb&&cb()},220)};
- o.onclick=close;setTimeout(close,Math.max(ms||0,4500));
+ var close=function(){if(done||!ready)return;done=true;o.classList.add('out');setTimeout(function(){o.remove();cb&&cb()},220)};
+ o.onclick=close;if(!fl)setTimeout(close,Math.max(ms||0,4500));
 }
 /* καρτέλα γκολ χωρίς εικόνα */
 /* αντίδραση κόσμου: good=καλό για εμάς. Έδρα: ιαχή/γιούχα δικών μας. Εκτός: γιούχα/πανηγυρισμός των γηπεδούχων */
