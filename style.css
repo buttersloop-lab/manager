@@ -170,3 +170,22 @@ main{padding:6px 12px 24px;position:relative;min-height:600px}
 .gcard b{display:block;font:900 28px/1.1 'Fira Sans Extra Condensed',sans-serif;text-transform:uppercase;margin-top:4px}
 .gcard i{display:block;font:700 14px 'Inter',sans-serif;margin-top:6px}
 .hand .hint{color:#cfd6de;margin:6px auto}
+/* πρωτοσέλιδο v3: όπως τα φύλλα του Looper5 (κεντρικό θέμα + δύο θέματα κάτω με φωτό και μαύρο κουτί) */
+.lp-l{flex:1;min-width:0}
+.lp-u{white-space:nowrap;font-size:clamp(10px,3vw,15px)}
+.lp-s span{white-space:nowrap}
+.lp-two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lp-st{display:flex;flex-direction:column;background:#000}
+.lp-si{aspect-ratio:4/3.4;overflow:hidden;background:#000}
+.lp-si img{width:100%;height:100%;object-fit:cover;object-position:top}
+.lp-si.w{background:#fff}.lp-si.w img{object-fit:contain;object-position:bottom}
+.lp-two .lp-bx{flex:1;padding:6px 7px 8px}
+.lp-two .lp-bx b{font-size:clamp(17px,4.8vw,23px)}
+.lp-two .lp-bx b.lb{color:var(--lb)}
+.lp-two .lp-bx span{font:800 italic clamp(11px,3.2vw,14px)/1.28 'Commissioner','Inter',sans-serif}
+.lp-u{white-space:normal;font-size:clamp(10px,2.9vw,15px)}
+.lp-mh{gap:8px}.lp-mh img{width:clamp(62px,17vw,100px);flex:0 0 auto}
+.lp-s i{font-size:.72em}
+.nw{white-space:nowrap}
+.lp-bx b .nw,.lp-two .lp-bx b .nw{display:inline;font:inherit;color:inherit;margin:0}
+.lp-ph.w{background:#fff}.lp-ph.w img{object-fit:contain;object-position:right bottom}
