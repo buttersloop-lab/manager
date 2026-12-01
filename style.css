@@ -217,3 +217,52 @@ main{padding:6px 12px 24px;position:relative;min-height:600px}
 .ovc.pv{font-size:16px}.ovc.pv b{display:block;font:900 24px 'Fira Sans Extra Condensed',sans-serif;color:var(--or);margin-bottom:4px}
 .hand .tc img,.mq img{pointer-events:none;-webkit-user-drag:none;user-select:none}
 #drop.dz .dzt{top:0;transform:none;background:var(--or);color:#000;z-index:3;padding:3px 0}
+/* στοίβα καρτών στο ματς: μία κάρτα μπροστά, όνομα και τι κάνει δίπλα */
+.hand.deck{display:flex;gap:12px;align-items:stretch;height:auto;overflow:visible;padding:10px 0 4px;margin-top:6px}
+.dk-pile{position:relative;flex:0 0 118px;height:157px}
+.dk-pile i{position:absolute;left:0;top:0;width:110px;height:147px;border:2px solid #000;background:#2a3038}
+.dk-pile i.p1{transform:translate(4px,5px) rotate(3deg)}.dk-pile i.p2{transform:translate(8px,9px) rotate(6deg)}
+.dk-card{position:absolute;left:0;top:0;width:110px;border:3px solid #000;background:#000;touch-action:none;cursor:grab;box-shadow:0 4px 0 rgba(0,0,0,.5);user-select:none}
+.dk-card img{width:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.dk-card b{position:absolute;right:-6px;top:-8px;background:var(--or);color:#000;font:900 15px 'Fira Sans Extra Condensed',sans-serif;padding:0 5px;border:2px solid #000}
+.dk-card.off{opacity:.45;cursor:default}
+.dk-card.ghost{position:fixed;z-index:60;pointer-events:none;transform:rotate(-5deg) scale(1.05);box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.dk-info{flex:1;min-width:0;display:flex;flex-direction:column;color:#fff}
+.dk-n{font:800 11px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.1em;color:#9aa4ae}
+.dk-info h4{margin:2px 0 4px;font:900 22px/1.05 'Fira Sans Extra Condensed',sans-serif;color:var(--or);letter-spacing:.02em}
+.dk-info p{margin:0;font:700 14px/1.3 'Inter',sans-serif;color:#fff}
+.dk-info small{margin-top:5px;font:700 12px/1.25 'Inter',sans-serif;color:var(--lb)}
+.dk-nav{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.dk-nav button{flex:1;background:#fff;border:3px solid #000;box-shadow:3px 3px 0 #000;font:900 26px/1 'Inter',sans-serif;padding:2px 0 6px}
+.dk-nav button:disabled{opacity:.35}
+/* επιλογή καρτών πριν από το ματς */
+.pk-h{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#fff}
+.pk-h b{font:900 20px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.04em}
+.pk-h span{font:900 22px 'Fira Sans Extra Condensed',sans-serif;color:var(--or)}
+.pk-r{color:#cfd6de;font:700 13px/1.35 'Inter',sans-serif;margin:4px 0 8px}
+.pk{display:grid;gap:8px}
+.pk-c{position:relative;display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:3px solid #000;box-shadow:3px 3px 0 #000;padding:6px;cursor:pointer}
+.pk-c img{width:62px;flex:0 0 62px;border:2px solid #000;display:block}
+.pk-c span{display:flex;flex-direction:column;min-width:0}
+.pk-c b{font:900 18px/1.05 'Fira Sans Extra Condensed',sans-serif;color:var(--b)}
+.pk-c i{font:600 13px/1.3 'Inter',sans-serif;font-style:normal;color:#222;margin-top:2px}
+.pk-c small{font:700 11px/1.25 'Inter',sans-serif;color:#777;margin-top:3px}
+.pk-c.on{outline:4px solid var(--or);background:#fff5ec}
+.pk-c em{position:absolute;right:-6px;top:-8px;background:var(--or);color:#000;font:900 15px 'Fira Sans Extra Condensed',sans-serif;font-style:normal;padding:0 6px;border:2px solid #000}
+.pk-c.lock{opacity:.45;cursor:default}.pk-c.lock small{color:#b00}
+/* κάρτες στο ματς: πλέγμα */
+.hand.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;height:auto;overflow:visible;padding:8px 0 0;margin-top:6px}
+.gc{position:relative;border:3px solid #000;background:#000;touch-action:none;cursor:grab;user-select:none;transition:transform .12s}
+.gc:hover{transform:translateY(-4px)}
+.gc img{width:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.gc b{position:absolute;right:-6px;top:-8px;background:var(--or);color:#000;font:900 13px 'Fira Sans Extra Condensed',sans-serif;padding:0 4px;border:2px solid #000}
+.gc.jk{border-color:var(--or)}
+.gc.off{opacity:.4;cursor:default}
+.gc.ghost{position:fixed;z-index:60;width:80px;pointer-events:none;transform:rotate(-5deg) scale(1.05);box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.gpv{grid-column:1/-1;color:#9aa4ae;font:700 13px/1.3 'Inter',sans-serif;min-height:34px}
+.gpv.on{color:#fff}.gpv b{display:block;color:var(--or);font:900 17px 'Fira Sans Extra Condensed',sans-serif}.gpv i{color:var(--lb);font-style:normal}
+.ov .row .go{font-size:18px;padding:7px 18px}
+.hand.grid{grid-template-columns:repeat(5,1fr);gap:6px}
+.gpv{min-height:36px;font-size:12px}
+.pk-h b{font-size:17px}
+.mst{min-height:0;padding:4px 8px}.mst img{width:40px;height:40px;flex:0 0 40px}.mst p{font-size:14px}
