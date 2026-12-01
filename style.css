@@ -1,0 +1,136 @@
+:root{--b:#1F6C9C;--lb:#78B4DC;--ink:#0f0f0f;--pap:#F4F5F7;--gr:#1E2328;--g2:#2a3038;--or:#E8731A}
+*{box-sizing:border-box}
+html,body{margin:0;background:#11151a;color:var(--ink);font-family:'Inter',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;background:var(--gr);min-height:100vh;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer}
+.mh{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:4px solid var(--b);padding:6px 10px}
+.mh .t{font:100 34px/1 'Inter',sans-serif;letter-spacing:.17em}.mh .t b{font-weight:100;color:var(--b)}
+.mh img{height:40px}.snd{background:none;border:0;font-size:22px;margin-left:auto;margin-right:8px}
+.st{display:flex;justify-content:space-between;background:#fff;font:800 13px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.06em;padding:4px 10px;border-bottom:2px solid var(--ink)}
+.st i{font-style:normal;color:var(--b)}
+/* μπάρες */
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 6px 6px;background:var(--gr)}
+.bar{text-align:center;color:#fff;position:relative}
+.bar svg{width:46px;height:46px;display:block;margin:0 auto}
+.bar .bg{fill:#3a414a}.bar .fl{fill:#fff;transition:all .5s}
+.bar.up .fl{fill:#7fd18b}.bar.dn .fl{fill:#ff6b5e}
+.bar b{display:block;font:800 11px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.08em;color:#cfd6de}
+.dot{position:absolute;left:50%;top:-8px;transform:translate(-50%,0) scale(0);width:8px;height:8px;border-radius:50%;background:#fff;transition:transform .15s}
+.dot.s1{transform:translate(-50%,0) scale(1)}.dot.s2{transform:translate(-50%,0) scale(1.6)}
+main{padding:6px 12px 24px;position:relative;min-height:600px}
+/* κουμπιά */
+.go{display:inline-block;background:var(--b);color:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:9px 24px;font:900 21px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.06em}
+.go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.go.k{background:#000}.go.w{background:#fff;color:#000}.go[disabled]{opacity:.4}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+/* κεφαλίδα εβδομάδας */
+.fx{background:#fff;border:3px solid #000;display:flex;align-items:center;justify-content:space-between;padding:6px 10px;margin-top:4px;font:900 18px 'Fira Sans Extra Condensed',sans-serif}
+.fx small{display:block;font:800 12px 'Fira Sans Extra Condensed',sans-serif;color:var(--b);letter-spacing:.06em}
+.fx .left{font:800 13px 'Fira Sans Extra Condensed',sans-serif;text-align:right;color:#555}
+.fx .left b{display:block;font-size:24px;color:#000}
+/* κάρτα */
+.txt{background:var(--pap);border:3px solid var(--ink);padding:10px 12px;min-height:96px;font:700 17px/1.32 'Inter',sans-serif;display:flex;align-items:center;margin-top:10px;position:relative}
+.txt:after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-11px;border:11px solid transparent;border-bottom:0;border-top:12px solid var(--ink)}
+.stage{position:relative;height:360px;margin-top:18px}
+.card{position:absolute;left:50%;top:0;width:280px;height:345px;margin-left:-140px;background:#fff;border:3px solid var(--ink);box-shadow:0 10px 0 rgba(0,0,0,.55);touch-action:none;cursor:grab;transform-origin:50% 100%;overflow:hidden}
+.card.anim{transition:transform .35s cubic-bezier(.2,1.3,.5,1),opacity .3s}
+.card img{position:absolute;left:0;top:0;width:100%;height:282px;object-fit:cover;object-position:top;pointer-events:none}
+.card .nm{position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;border-top:3px solid var(--ink);font:900 25px/54px 'Fira Sans Extra Condensed',sans-serif;text-align:center;text-transform:uppercase}
+.ch{position:absolute;left:0;right:0;top:0;padding:10px 12px;background:var(--ink);color:#fff;font:900 21px/1.05 'Fira Sans Extra Condensed',sans-serif;text-align:center;opacity:0;transition:opacity .12s;z-index:2}
+.ch.r{background:var(--b)}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.ans button{display:flex;align-items:center;min-height:58px;padding:8px 10px;background:#fff;border:3px solid #000;box-shadow:3px 3px 0 #000;font:900 17px/1.08 'Fira Sans Extra Condensed',sans-serif;color:#0f0f0f;text-align:left}
+.ans button:first-child:before{content:'\2039\2039';margin-right:7px;color:var(--b)}
+.ans button:last-child{justify-content:flex-end;text-align:right;background:var(--b);color:#fff}
+.ans button:last-child:after{content:'\203A\203A';margin-left:7px}
+.ans.one{grid-template-columns:1fr}.ans.one button{justify-content:center;background:var(--b);color:#fff}
+.ans.one button:before,.ans.one button:after{content:none!important}
+.toast{position:absolute;left:12px;right:12px;top:120px;background:#000;color:#fff;border:3px solid #fff;padding:12px;font:900 20px/1.15 'Fira Sans Extra Condensed',sans-serif;text-align:center;z-index:20;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+/* πόστ */
+.post{background:#fff;border:3px solid #000;margin-top:10px;padding:10px}
+.post .hd{display:flex;align-items:center;gap:8px;font:800 15px 'Inter',sans-serif}
+.post .hd img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top}
+.post .hd small{display:block;font:500 12px 'Inter',sans-serif;color:#666}
+.post p{font:700 20px/1.3 'Inter',sans-serif;margin:10px 0}
+.post .rx{display:flex;justify-content:space-between;font:500 13px 'Inter',sans-serif;color:#555;border-top:1px solid #ddd;padding-top:6px}
+/* αποστολή */
+.lu h3,.tb h3{color:#fff;font:900 24px 'Fira Sans Extra Condensed',sans-serif;margin:8px 0 2px;text-align:center}
+.lu .cnt{color:#cfd6de;text-align:center;font:800 15px 'Fira Sans Extra Condensed',sans-serif;margin-bottom:6px}
+.lu .cnt b{color:#fff}
+.lu .pos{color:var(--lb);font:900 14px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.1em;margin:8px 0 3px}
+.pl{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #000;margin-bottom:4px;padding:4px 6px;font:800 16px 'Fira Sans Extra Condensed',sans-serif}
+.pl .n{width:28px;text-align:center;background:#000;color:#fff;font-size:14px}
+.pl .nm2{flex:1}.pl .r{color:#777;font-size:13px}
+.pl button{border:2px solid #000;font:900 13px 'Fira Sans Extra Condensed',sans-serif;padding:4px 6px;min-width:74px;background:#eee}
+.pl button.s{background:var(--b);color:#fff}.pl button.b{background:#000;color:#fff}
+.pl.inj{opacity:.45}.pl.inj button{pointer-events:none}
+/* ματς */
+.sb{background:#000;color:#fff;border:3px solid #fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px;margin-top:6px}
+.sb .tm{font:900 18px/1.05 'Fira Sans Extra Condensed',sans-serif;text-align:center;text-transform:uppercase}
+.sb .sc{font:900 40px 'Fira Sans Extra Condensed',sans-serif;padding:0 12px;letter-spacing:.04em}
+.sb .mn{grid-column:1/4;text-align:center;font:800 14px 'Fira Sans Extra Condensed',sans-serif;color:var(--lb);letter-spacing:.08em}
+.comp{color:#cfd6de;text-align:center;font:800 13px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.08em;margin-top:6px}
+.scene{position:relative;margin-top:8px;border:3px solid #000;background:#000;aspect-ratio:3/4;overflow:hidden}
+.scene img{width:100%;height:100%;object-fit:cover;display:block;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
+.scene .cap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.78);color:#fff;font:800 16px/1.25 'Inter',sans-serif;padding:8px 10px}
+.log{background:#fff;border:2px solid #000;margin-top:8px;max-height:120px;overflow:auto;font:700 14px/1.35 'Inter',sans-serif;padding:6px 8px}
+.log div{border-bottom:1px solid #eee;padding:2px 0}
+.hand{display:flex;gap:6px;overflow-x:auto;padding:8px 2px}
+.hand .tc{flex:0 0 76px;position:relative;border:2px solid #000;background:#000}
+.hand .tc img{width:100%;display:block}
+.hand .tc b{position:absolute;right:2px;top:2px;background:var(--or);color:#000;font:900 13px 'Fira Sans Extra Condensed',sans-serif;padding:0 5px;border:2px solid #000}
+.hand .tc.sel{outline:4px solid var(--or)}
+.hand .tc.off{opacity:.3}
+.hint{color:#cfd6de;font:700 13px/1.3 'Inter',sans-serif;text-align:center}
+/* βαθμολογία */
+.tb table{width:100%;border-collapse:collapse;background:#fff;border:3px solid #000;font:800 15px 'Fira Sans Extra Condensed',sans-serif}
+.tb td,.tb th{padding:4px 5px;border-bottom:1px solid #ddd;text-align:center}
+.tb td:nth-child(2){text-align:left}.tb tr.me{background:var(--b);color:#fff}
+.tb th{background:#000;color:#fff}
+/* αρχή – τέλος */
+.intro{text-align:center;color:#fff;padding-top:6px}
+.intro img{width:230px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.5))}
+.intro h1{margin:6px 0 2px;font:900 clamp(30px,9vw,44px)/1 'Fira Sans Extra Condensed',sans-serif;color:#fff;-webkit-text-stroke:6px #000;paint-order:stroke fill}
+.intro h2{margin:0 0 8px;font:900 clamp(40px,12vw,60px)/1 'Fira Sans Extra Condensed',sans-serif;color:var(--lb);-webkit-text-stroke:7px #000;paint-order:stroke fill}
+.intro p{font:500 15px/1.45 'Inter',sans-serif;color:#cfd6de;margin:6px 4px 12px}
+.fp{background:#fff;border:3px solid var(--ink);padding:10px;margin-top:8px;animation:pr .9s cubic-bezier(.2,1.2,.4,1)}
+@keyframes pr{from{transform:translateY(30%) rotate(-8deg) scale(.6);opacity:0}}
+.fp .m2{display:flex;justify-content:space-between;align-items:center}
+.fp .m2 .t{font:100 36px/1 'Inter',sans-serif;letter-spacing:.16em}.fp .m2 .t b{font-weight:100;color:var(--b)}
+.fp .m2 img{height:40px}
+.fp .sl{display:flex;justify-content:space-between;font:800 11px 'Fira Sans Extra Condensed',sans-serif;border-top:1px solid #000;border-bottom:1px solid #000;margin:5px 0 6px;padding:2px 0}
+.fp .pic{position:relative;height:420px;background:#fff;overflow:hidden}
+.fp .pic img{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%}
+.fp h3{position:absolute;left:4px;right:4px;bottom:6px;margin:0;font:900 clamp(40px,11vw,56px)/.98 'Fira Sans Extra Condensed',sans-serif;color:#fff;-webkit-text-stroke:9px #000;paint-order:stroke fill;text-align:center}
+.fp .ld{font:800 italic 16px/1.3 'Inter',sans-serif;margin:8px 0 2px}
+.hand .tc.dbl{outline:4px solid #fff;box-shadow:0 0 0 8px var(--or)}
+.st em{font-style:normal;color:#777;font-weight:700;margin-left:6px;letter-spacing:.02em}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{text-align:left;background:#fff;border:3px solid #000;box-shadow:3px 3px 0 #000;padding:8px 10px}
+.opts button b{display:block;font:900 20px/1.1 'Fira Sans Extra Condensed',sans-serif;color:var(--b)}
+.opts button small{display:block;font:600 14px/1.3 'Inter',sans-serif;color:#333;margin-top:2px}
+.opts button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.pps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pps button{background:#fff;border:3px solid #000;padding:0;text-align:left}
+.pps img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.pps b{display:block;font:900 17px/1.05 'Fira Sans Extra Condensed',sans-serif;padding:5px 6px 0}
+.pps small{display:block;font:700 11px 'Inter',sans-serif;color:#555;padding:2px 6px 6px}
+.np{background:#fff;color:#666;font:700 12px 'Inter',sans-serif;padding:0 10px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px;border-bottom:2px solid var(--ink)}
+.st{border-bottom:0}
+/* πρωτοσέλιδο Looper5 (όπως τα φύλλα 001–019) */
+.lp{background:#F6F4EE;padding:12px 12px 14px;margin-top:8px;box-shadow:0 8px 0 rgba(0,0,0,.5)}
+.lp-mh{display:flex;justify-content:space-between;align-items:center}
+.lp-t{font:100 clamp(40px,12vw,58px)/1 'Inter',sans-serif;letter-spacing:.16em;border-bottom:4px solid var(--b);padding-bottom:4px}.lp-t b{font-weight:100;color:var(--b)}
+.lp-u{font:800 italic clamp(12px,3.4vw,15px)/1.3 'Commissioner','Inter',sans-serif;text-align:center;margin-top:4px}
+.lp-mh img{width:clamp(70px,20vw,100px)}
+.lp-s{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:2px solid #000;border-bottom:2px solid #000;margin:6px 0 8px;padding:3px 0;font:800 clamp(8px,2.3vw,11px)/1.15 'Fira Sans Extra Condensed',sans-serif}
+.lp-s i{font-style:normal;color:var(--b);text-align:center;font-size:.85em}
+.lp-ph{position:relative;aspect-ratio:3/2.6;overflow:hidden;background:#000}
+.lp-ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+.lp-ph h2{position:absolute;left:8px;right:8px;bottom:6px;margin:0;font:900 clamp(38px,11vw,58px)/.98 'Fira Sans Extra Condensed',sans-serif;color:#fff;-webkit-text-stroke:8px #000;paint-order:stroke fill;text-wrap:balance}
+.lp-sub{font:800 italic clamp(14px,3.9vw,17px)/1.3 'Commissioner','Inter',sans-serif;margin:8px 2px;color:#0f0f0f}
+.lp-bx{background:#000;padding:8px 10px}
+.lp-bx b{display:block;color:var(--or);font:900 clamp(20px,5.6vw,26px)/1.05 'Fira Sans Extra Condensed',sans-serif}
+.lp-bx span{display:block;color:#fff;font:800 clamp(14px,3.9vw,17px)/1.3 'Commissioner','Inter',sans-serif;margin-top:4px}
+.cap2{color:#cfd6de;text-align:center;font:700 13px 'Inter',sans-serif;margin-top:8px}
