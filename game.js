@@ -7,6 +7,8 @@ var BARS=[['k','ΚΟΣΜΟΣ'],['a','ΑΠΟΔΥΤΗΡΙΑ'],['p','ΔΙΟΙΚΗΣ
 var ICON={k:'M23 4c-4 0-7 3-7 7s3 7 7 7 7-3 7-7-3-7-7-7zM9 44c0-9 6-16 14-16s14 7 14 16z',a:'M14 6l-9 6 4 9 5-3v24h18V18l5 3 4-9-9-6c-1 3-4 5-9 5s-8-2-9-5z',p:'M23 3l-6 7 6 6 6-6zM17 12l-8 32h28l-8-32-6 6z',t:'M23 3a20 20 0 1 0 0.01 0z'};
 var TACT={T01:'ΟΛΟΙ ΜΠΡΟΣΤΑ',T02:'ΜΕΙΝΕΤΕ ΠΙΣΩ',T03:'ΣΤΑ ΜΝΗΜΑΤΑ Η ΜΠΑΛΑ',T04:'ΦΑΤΕ ΤΟΥΣ',T05:'ΓΙΟΜΟ',T06:'ΠΡΕΣΙΝΓΚ ΨΗΛΑ',T07:'ΚΡΑΤΑ ΤΗΝ ΜΠΑΛΑ',T08:'ΠΑΝΩ ΣΤΟΝ ΔΙΑΙΤΗΤΗ',T09:'3-5-2',T10:'ΣΤΗΝ ΚΟΝΤΡΑ',T11:'ΠΕΝΤΑΔΑ ΑΛΛΑΓΩΝ',T12:'ΞΕΣΗΚΩΝΟΥΜΕ ΤΗΝ ΚΕΡΚΙΔΑ'};
 var GOODJ=['J01','J02','J03','J04','J10'],BADJ=['J05','J06','J07','J09'];
+/* τζόκερ με πρωταγωνιστή παίκτη: παίζονται μόνο αν ο παίκτης είναι στην ενδεκάδα */
+var JPRO={J01:'chalov',J02:'ndiaye',J03:'zivko',J10:'despodov'};
 var JNAME={J01:'Χατ τρικ',J02:'Γκολ από τα αποδυτήρια',J03:'Πέναλτι στο 90\'',J04:'Η Παναγιά μαζί μας',J05:'Αυτογκόλ',J06:'Κοιμήθηκε η άμυνα',J07:'Τραυματισμός',J08:'Δεν ήθελε η Παναγιά',J09:'Η μπάλα χτυπούσε στα καλώδια κι έμπαινε γκολ',J10:'Γκολ απευθείας από κόρνερ',J11:'Πήγε στο μόνιτορ',J12:'Το VAR είχε κόλλημα'};
 var GOALR={ndiaye:'R01',despodov:'R02',zivko:'R03',banza:'R19',baba:'R20',pelkas:'R21',mythou:'R22',kamara:'R23',kenny:'R24'};
 var BY={};DK.forEach(function(c){BY[c.id]=c});
@@ -383,7 +385,7 @@ function phase(){
  if(MT.busy||MT.ph>=8)return;MT.busy=1;
  var t=MT.tact,ev=[],sure=false;MT.tact=null;
  if(t){var cn=MT.dbl===t?2:1;G.hand[t]=Math.max(0,(G.hand[t]||0)-cn);MT.av[t]-=cn;MT.played.push({k:t,ph:MT.ph,cnt:cn,us0:MT.us,th0:MT.them,sure:MT.dbl===t});lg(phStart(MT.ph)+1+"' Κάρτα: "+TACT[t]+'!');tactic(t);if(MT.dbl===t){sure=true;lg('Κάρτα πάνω σε κάρτα! Σίγουρο γκολ.')}MT.dbl=null}
- if(MT.jsel>=0){var jj=MT.hid.splice(MT.jsel,1)[0];MT.jsel=-1;MT.jok.push(jj);MT.jt[jj]=jj==='J03'?8:jj==='J02'&&MT.ph<4?5:MT.ph+1;MT.jflip=jj}
+ if(MT.jsel>=0){var jj=fitJ(MT.hid.splice(MT.jsel,1)[0]);MT.jsel=-1;MT.jok.push(jj);MT.jt[jj]=jj==='J03'?8:jj==='J02'&&MT.ph<4?5:MT.ph+1;MT.jflip=jj}
  var d=(MT.str-MT.os);if(d>15)d=15+(d-15)*.4;
  var pF=clamp(.10+d*.004,.05,.22),pA=clamp(.10-d*.0025,.055,.2);
  if(G.fl.force==='win'){pF=.45;pA=.02}if(G.fl.force==='loss'){pF=.03;pA=.42}
@@ -431,6 +433,9 @@ function phaseEnd(){
  $('nx').disabled=false;$('nx').textContent=MT.ph===4?'ΔΕΥΤΕΡΟ ΗΜΙΧΡΟΝΟ':'ΕΠΟΜΕΝΟ ΔΕΚΑΛΕΠΤΟ';updHand();
 }
 function lg(t){MT.log.push(t)}
+// αν ο πρωταγωνιστής του τζόκερ δεν παίζει, το κλειστό φύλλο γίνεται άλλο τζόκερ ίδιου είδους (καλό/κακό)
+function fitJ(j){var pk=JPRO[j];if(!pk||inXI(pk))return j;var good=GOODJ.indexOf(j)>=0;
+ var alt=(good?GOODJ.concat(['J12']):BADJ.concat(['J11'])).filter(function(x){return x!==j&&(!JPRO[x]||inXI(JPRO[x]))&&MT.jok.indexOf(x)<0});return alt.length?pick(alt):(good?'J04':'J06')}
 window._dbg=function(){return{G:G,MT:MT,RS:RS}};
 function scorer(){
  if(G.fl.score&&inXI(G.fl.score)&&!MT.usedScore){MT.usedScore=1;return G.xi.filter(function(n){return RS[n][4]===G.fl.score})[0]}
@@ -483,7 +488,7 @@ function run(ev,cb){
  if(e.j)return joker(e.j,e.m,next);
  if(e.pen){var tk=G.fl.kenny_pen&&inXI('kenny');lg(e.m+"' Πέναλτι για τον ΠΑΟΚ!");MT.mom=95;drawMom();
   if(tk){G.fl.kenny_pen=0;if(R()<.5){lg(e.m+"' Ο Κένι το χάνει!");apply({k:-15});return show('','Ο Κένι πήρε την μπάλα για το πέναλτι και την έστειλε στην κερκίδα.','ooh_xameni',3000,next)}return kennyEnd()}
-  var pt=penTaker(),pk=RS[pt][4]||'';
+  var pt=(e.tk&&xiKey(e.tk))||penTaker(),pk=RS[pt][4]||'';
   if(R()<.78)return goalUs(pk,e.m,next,RS[pt][2]+' (πέναλτι)');
   lg(e.m+"' Ο "+RS[pt][2]+' χάνει το πέναλτι!');
   if(pk==='chalov')return show('img/r/R04.webp','Ο Τσάλοφ χάνει το πέναλτι.','ooh_xameni',4500,next);
@@ -532,9 +537,9 @@ function goalThem(m,cb){
 }
 function joker(j,m,cb){
  var body=function(){
-  if(j==='J01'){var n=scorer();var k=RS[n][4],nm=RS[n][2];return goalUs(k,m,function(){goalUs(k,Math.min(90,m+3),function(){goalUs(k,Math.min(90,m+8),cb,nm)},nm)},nm)}
-  if(j==='J02'){var s2=scorer();return goalUs(RS[s2][4]||'',m,cb,RS[s2][2])}
-  if(j==='J03')return run([{pen:1,m:90}],cb);
+  if(j==='J01'){var n=xiKey('chalov')||scorer();var k=RS[n][4],nm=RS[n][2];return goalUs(k,m,function(){goalUs(k,Math.min(90,m+3),function(){goalUs(k,Math.min(90,m+8),cb,nm)},nm)},nm)}
+  if(j==='J02'){var s2=xiKey('ndiaye')||scorer();return goalUs(RS[s2][4]||'',m,cb,RS[s2][2])}
+  if(j==='J03')return run([{pen:1,m:90,tk:'zivko'}],cb);
   if(j==='J04'){MT.mods.push({n:2,f:function(p){return Math.min(.6,p+.25)}});return cb()}
   if(j==='J10'){var cn=xiKey('despodov')||scorer();return goalUs(RS[cn][4]||'',m,cb,RS[cn][2]+' (κόρνερ)')}
   if(j==='J05'){MT.them++;updSB();var og=inXI('kamara');lg(m+"' Αυτογκόλ"+(og?' του Καμαρά':'')+'.');if(og)return show('img/r/R06.webp','Αυτογκόλ του Καμαρά.','giouxa_7s',4500,cb);return goalCard(false,'ΑΥΤΟΓΚΟΛ',m,cb)}
