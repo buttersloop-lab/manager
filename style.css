@@ -196,3 +196,24 @@ main{padding:6px 12px 24px;position:relative;min-height:600px}
 .scr div{padding:8px 10px 8px 0;display:flex;flex-direction:column;justify-content:center}
 .scr b{font:900 22px/1.05 'Fira Sans Extra Condensed',sans-serif;color:var(--b);letter-spacing:.03em}
 .scr p{margin:6px 0 0;font:700 16px/1.3 'Inter',sans-serif}
+/* χέρι καρτών: βεντάλια, σύρσιμο στο γήπεδο */
+.hand.fan{position:relative;height:128px;overflow:visible;padding:0;margin-top:8px}
+.hand.fan .tc{position:absolute;top:6px;width:84px;flex:none;touch-action:none;cursor:grab;box-shadow:-3px 3px 0 rgba(0,0,0,.45);transition:transform .15s}
+.hand.fan .tc:hover{transform:translateY(-6px)}
+.hand.fan .tc.off{opacity:.35;cursor:default}
+.tc.ghost{position:fixed;z-index:60;width:84px;pointer-events:none;transform:rotate(-6deg) scale(1.08);box-shadow:0 10px 24px rgba(0,0,0,.6);border:2px solid #000;background:#000}
+.tc.ghost img{width:100%;display:block}.tc.ghost b{display:none}
+#drop{position:relative}
+#drop .dzt{display:none}
+#drop.dz{outline:3px dashed var(--or);outline-offset:3px}
+#drop.dz .dzt{display:block;position:absolute;left:0;right:0;top:-2px;transform:translateY(-100%);text-align:center;font:900 15px 'Fira Sans Extra Condensed',sans-serif;color:var(--or);letter-spacing:.06em}
+#drop.over{outline:4px solid var(--or);background:rgba(232,115,26,.12)}
+.mq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;border-top:1px solid #333;padding-top:6px}
+.mq span{font:900 12px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.08em;color:var(--or);width:100%}
+.mq small{font:700 11px 'Inter',sans-serif;color:#9aa4ae;width:100%}
+.mq .qc{position:relative;width:46px;border:2px solid var(--or);cursor:pointer}
+.mq .qc img{width:100%;display:block}
+.mq .qc b{position:absolute;right:-6px;top:-8px;background:var(--or);color:#000;font:900 12px 'Fira Sans Extra Condensed',sans-serif;padding:0 4px;border:2px solid #000}
+.ovc.pv{font-size:16px}.ovc.pv b{display:block;font:900 24px 'Fira Sans Extra Condensed',sans-serif;color:var(--or);margin-bottom:4px}
+.hand .tc img,.mq img{pointer-events:none;-webkit-user-drag:none;user-select:none}
+#drop.dz .dzt{top:0;transform:none;background:var(--or);color:#000;z-index:3;padding:3px 0}
