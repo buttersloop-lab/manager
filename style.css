@@ -189,3 +189,5 @@ main{padding:6px 12px 24px;position:relative;min-height:600px}
 .nw{white-space:nowrap}
 .lp-bx b .nw,.lp-two .lp-bx b .nw{display:inline;font:inherit;color:inherit;margin:0}
 .lp-ph.w{background:#fff}.lp-ph.w img{object-fit:contain;object-position:right bottom}
+.lp-ph h2 .nw{white-space:nowrap}.lp-ph{aspect-ratio:3/3.2}
+.hand .tc.jk{outline:2px solid var(--or)}.hand .tc.jk.sel{outline:4px solid #fff;box-shadow:0 0 0 7px var(--or)}.ov img.flip{animation:flp .5s ease}@keyframes flp{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
