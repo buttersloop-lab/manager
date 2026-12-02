@@ -303,3 +303,51 @@ main{padding:6px 12px 24px;position:relative;min-height:600px}
 .lp-strip.bot{color:#fff;font:800 clamp(16px,4.6vw,21px)/1.25 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.02em;margin-top:4px}
 .lp-ph h2.lg{font-size:clamp(30px,8.6vw,46px)}
 .lp-ph.whole{aspect-ratio:auto;background:#000}.lp-ph.whole img{height:auto;object-fit:contain}
+
+/* σκιλς στην αποστολή */
+.pl .nm2 small{display:block;font:600 11px/1.2 'Inter',sans-serif;color:#666;margin-top:1px}
+.pl .sl,.sb-r .sl{font:900 13px 'Fira Sans Extra Condensed',sans-serif;font-style:normal;width:24px;text-align:center;border:2px solid #000;background:#fff;cursor:pointer;padding:1px 0}
+.pl .sl.off{background:#c0392b;color:#fff}
+.sb-r .sl.gk,.sb-r .sl.nat{cursor:default;border-color:#bbb;color:#888}
+/* αλλαγές μέσα στο ματς */
+.ov.subs{justify-content:flex-start;overflow:auto;padding:10px}
+.sb-box{background:#fff;border:3px solid #000;width:min(100%,460px);padding:8px 10px 10px;margin:auto 0}
+.sb-box h3{margin:2px 0;text-align:center;font:900 24px 'Fira Sans Extra Condensed',sans-serif}
+.sb-box h4{margin:8px 0 3px;color:var(--b);font:900 14px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.1em}
+.sb-c{margin:0 0 4px;text-align:center;font:600 13px/1.3 'Inter',sans-serif;color:#444}
+.sb-msg{margin:4px 0;padding:6px 8px;background:var(--lb);font:700 13px/1.3 'Inter',sans-serif}
+.sb-msg.err{background:#c0392b;color:#fff}
+.sb-box .fm button{font-size:15px;padding:4px 7px}
+.sb-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:2px solid #000;margin-bottom:3px;padding:3px 6px;cursor:pointer;font:800 15px 'Fira Sans Extra Condensed',sans-serif}
+.sb-r.on{background:var(--b);color:#fff}.sb-r.on small{color:#dfe8ef}
+.sb-r.inj{background:#c0392b;color:#fff}.sb-r.inj small{color:#fde}
+.sb-r .n{width:26px;text-align:center;background:#000;color:#fff;font-size:13px}
+.sb-r .nm{flex:1;min-width:0}.sb-r small{display:block;font:600 10.5px/1.2 'Inter',sans-serif;color:#666}
+.sb-r small em{color:#c0392b;font-style:normal;font-weight:800}
+.sb-r b{width:26px;text-align:right}
+.sb-r .en{flex-basis:100%;height:4px;background:#ddd;display:block}.sb-r .en em{display:block;height:100%;background:#2e9e5b}
+.sb-r .en em.md{background:var(--or)}.sb-r .en em.lo{background:#c0392b}
+.jr{display:flex;gap:8px;align-items:flex-start;border-top:2px solid #000;padding:6px 0}
+.jr img{width:60px;border:2px solid #000;flex:0 0 60px}
+.jr span{font:600 13px/1.3 'Inter',sans-serif}.jr b{display:block;font:900 17px 'Fira Sans Extra Condensed',sans-serif}
+.jr em{display:block;color:#c0392b;font-style:normal;font-weight:800;margin-top:2px}
+.pk-j{display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:#000;color:#fff;padding:6px 8px;margin:6px 0}
+.pk-j b{font:900 16px 'Fira Sans Extra Condensed',sans-serif;margin-right:4px}.pk-j img{width:34px;border:1px solid #fff}
+.pk-j small{flex-basis:100%;font:600 12px/1.3 'Inter',sans-serif;color:#cfd6de}
+#mrow .go.w{font-size:17px;padding:9px 12px}
+
+.pl select.sl,.sb-r select.sl{width:auto;min-width:44px;font:900 13px 'Fira Sans Extra Condensed',sans-serif;border:2px solid #000;background:#fff;padding:2px 0;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+.pl select.sl.off,.sb-r select.sl.off{background:#c0392b;color:#fff}
+.pl .r em{font-style:normal;color:#c0392b;font-weight:900;margin-left:2px}
+.lu .cnt .bad{color:#ff8a7d}
+.pk-jk small.nop{color:#c0392b}
+
+.rnd{background:#fff;border:3px solid #000;margin-top:8px;padding:6px 10px 8px}
+.rnd h4{margin:2px 0 5px;text-align:center;font:900 16px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.08em;color:var(--b)}
+.rnd div{display:flex;align-items:center;gap:6px;font:800 15px/1.5 'Fira Sans Extra Condensed',sans-serif;border-top:1px solid #ddd}
+.rnd div span{flex:1}.rnd div span:last-child{text-align:right}.rnd div b{white-space:nowrap;min-width:46px;text-align:center}
+.fbshot{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:10px;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.sup{margin:16px auto 6px;max-width:420px;background:#fff;color:#000;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:10px 14px;text-align:center}
+.sup b{display:block;font:900 24px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.03em}
+.sup span{display:block;font:700 16px/1.25 Inter,sans-serif;margin:2px 0 6px}
+.sup .go{text-decoration:none;font-size:18px;margin-top:4px}
