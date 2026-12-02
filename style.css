@@ -157,7 +157,7 @@ main{padding:6px 12px 24px;position:relative;min-height:600px}
 .mst p{margin:0;font:800 15px/1.3 'Inter',sans-serif}
 .mst.fin{flex-direction:column}.mst.fin img{width:100%;height:auto;flex:none;aspect-ratio:3/4}
 .go[disabled]{opacity:.45}
-.ov{position:fixed;inset:0;z-index:50;background:rgba(10,12,15,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;animation:ovin .2s ease}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,12,15,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;animation:ovin .2s ease}
 .ov.out{opacity:0;transition:opacity .2s}
 .ov img{max-width:min(100%,460px);max-height:72vh;border:3px solid #fff;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
 .ov .ovc{color:#fff;font:800 18px/1.3 'Inter',sans-serif;text-align:center;margin-top:10px;max-width:460px}
@@ -268,3 +268,38 @@ main{padding:6px 12px 24px;position:relative;min-height:600px}
 .mst{min-height:0;padding:4px 8px}.mst img{width:40px;height:40px;flex:0 0 40px}.mst p{font-size:14px}
 .ovc.pv i{display:block;color:var(--lb);font-style:normal;margin-top:6px}
 .luw{background:var(--or);color:#000;border:3px solid #000;font:800 14px/1.3 'Inter',sans-serif;padding:8px 10px;margin:6px 0}
+
+.pk-c small.nop{color:#c0392b;font-weight:800}
+#pkc{white-space:nowrap}
+
+/* διάταξη στην αποστολή */
+.fm{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
+.fm button{border:2px solid #000;background:#fff;font:900 17px 'Fira Sans Extra Condensed',sans-serif;padding:5px 9px;box-shadow:2px 2px 0 #000}
+.fm button.on{background:var(--b);color:#fff}
+.fmd{color:#cfd6de;text-align:center;font:600 13px/1.3 'Inter',sans-serif;margin:4px 6px 6px}
+.lu .cnt span.bad b{color:#ff6b5b}
+.lu-go{margin:4px 0 8px}.lu-go .go{font-size:18px;padding:8px 14px}
+.luw.ok{background:var(--lb)}
+/* προσομοίωση */
+.sm-sb{background:#000;color:#fff;border:3px solid #fff;padding:8px 10px 10px;margin-top:8px;text-align:center}
+.sm-sb small{color:var(--lb);font:900 13px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.1em}
+.sm-t{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px}
+.sm-t b{flex:1;font:900 18px/1.05 'Fira Sans Extra Condensed',sans-serif}
+.sm-t span{font:900 46px/1 'Fira Sans Extra Condensed',sans-serif;white-space:nowrap}
+.sm-g{display:flex;gap:10px;margin-top:6px;font:700 13px/1.35 'Inter',sans-serif;color:#cfd6de}
+.sm-g>div{flex:1}.sm-g>div:first-child{text-align:left}.sm-g>div:last-child{text-align:right}
+.sm-n{color:#cfd6de;font:600 13px/1.3 'Inter',sans-serif;text-align:center;margin:6px 4px 0}
+.sm-st{background:#fff;border:3px solid #000;padding:6px 12px 10px;margin-top:10px}
+.sm-st h4{margin:2px 0 6px;text-align:center;font:900 18px 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.08em}
+.sm-r{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:7px;font:800 16px 'Fira Sans Extra Condensed',sans-serif}
+.sm-r span{width:58px}.sm-r span:last-of-type{text-align:right}.sm-r i{flex:1;text-align:center;font-style:normal;color:#555;font-size:14px;letter-spacing:.04em}
+.sm-b{flex-basis:100%;display:flex;height:6px;background:#ddd;margin-top:2px}
+.sm-b em.u{background:#000}.sm-b em.t{background:var(--lb)}
+.smx .mst.fin{margin-top:10px}
+
+/* πρωτοσέλιδα memes: λωρίδα σκορ πάνω, λωρίδα σκόρερ κάτω */
+.lp-strip{background:#000;text-align:center;padding:6px 8px;text-wrap:balance;overflow:hidden}
+.lp-strip.top{color:var(--lb);font:900 clamp(24px,7.4vw,36px)/1.05 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.03em;margin-bottom:6px}
+.lp-strip.bot{color:#fff;font:800 clamp(16px,4.6vw,21px)/1.25 'Fira Sans Extra Condensed',sans-serif;letter-spacing:.02em;margin-top:4px}
+.lp-ph h2.lg{font-size:clamp(30px,8.6vw,46px)}
+.lp-ph.whole{aspect-ratio:auto;background:#000}.lp-ph.whole img{height:auto;object-fit:contain}

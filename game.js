@@ -22,7 +22,16 @@ function tn(k){return S.teams[k][0]}
 var FEM={aek:1,kif:1,kal:1,ael:1,nik:1};function tna(k){return (FEM[k]?'η ':'ο ')+tn(k)}
 function up(s){return s.toUpperCase().normalize('NFD').replace(/[\u0301\u0308]/g,'').normalize('NFC')}
 function fmtD(s){var p=s.split('-');return p[2]+'.'+p[1]+'.'+p[0]}
-function el(h){M.innerHTML=h;window.scrollTo(0,0);var b=$('bars');if(b)b.style.display=''}
+function el(h){M.innerHTML=h;window.scrollTo(0,0);var b=$('bars');if(b)b.style.display='';fitPaper()}
+// πρωτοσέλιδο: η λωρίδα του σκορ γεμίζει το πλάτος σε μία γραμμή, οι σκόρερ επίσης όσο χωράνε, ο τίτλος δεν ξεχειλίζει ποτέ
+function fitPaper(){requestAnimationFrame(function(){
+ [].forEach.call(M.querySelectorAll('.lp-strip'),function(e){var top=e.classList.contains('top'),mx=top?36:22,mn=top?16:15,fs=mx;e.style.whiteSpace='nowrap';e.style.fontSize=fs+'px';
+  while(e.scrollWidth>e.clientWidth&&fs>mn){fs--;e.style.fontSize=fs+'px'}
+  if(e.scrollWidth>e.clientWidth){e.style.whiteSpace='';e.style.fontSize=(top?22:17)+'px'}});
+ [].forEach.call(M.querySelectorAll('.lp-ph h2'),function(e){var fs=parseFloat(getComputedStyle(e).fontSize),w=e.parentNode.clientWidth-16;
+  var ws=e.textContent.split(/\s+/),sp=document.createElement('span');sp.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font:inherit;-webkit-text-stroke:inherit';e.appendChild(sp);
+  var widest=function(){var m=0;ws.forEach(function(x){sp.textContent=x;m=Math.max(m,sp.offsetWidth)});return m};
+  while(widest()>w&&fs>22){fs-=2;e.style.fontSize=fs+'px'}sp.remove()})})}
 
 /* ---------- ήχος ---------- */
 var SND={},muted=false,bg=null;
@@ -54,11 +63,18 @@ $('snd').onclick=function(){muted=!muted;this.textContent=muted?'🔇':'🔊';if
 
 /* ---------- κατάσταση ---------- */
 var G,MT=null;
+// εκτός από την αρχή, διαθέσιμοι από τον Φεβρουάριο: Παβλένκα, Μεϊτέ, Τάχα Αλί
+var LONG={1:'2027-02-01',8:'2027-02-01',22:'2027-02-01'};
+function longOut(n){var f=fixture();return !!(LONG[n]&&f&&f[0]<LONG[n])}
+// διατάξεις: [αμυντικοί, μέσοι, επιθετικοί, συντελεστής γκολ υπέρ, συντελεστής γκολ κατά]
+var FORMS={'4-4-2':[4,4,2,1.03,1],'4-2-3-1':[4,5,1,1,1],'4-3-3':[4,3,3,1.08,1.06],'3-5-2':[3,5,2,1.06,1.08],'5-3-2':[5,3,2,.88,.85]};
+var FDESC={'4-4-2':'Δύο φορ μπροστά, δύο γραμμές των τεσσάρων πίσω τους.','4-2-3-1':'Ισορροπία: δύο κόφτες, τρεις πίσω από τον φορ.','4-3-3':'Τρεις μπροστά: περισσότερα γκολ, αλλά ανοιγόμαστε πίσω.','3-5-2':'Τρεις στόπερ, γεμάτη μεσαία γραμμή, ρίσκο στα άκρα.','5-3-2':'Πούλμαν: δεχόμαστε λίγα, σκοράρουμε λίγα.'};
+function form(){return G.form&&FORMS[G.form]?G.form:'4-4-2'}
 function fresh(){
  var hand={};Object.keys(TACT).forEach(function(k){hand[k]=1});
  G={bars:{k:50,a:50,p:50,t:50},fi:0,wk:0,done:[],queue:[],cnt:0,hand:hand,good:0,bad:0,jok:[],fl:{},inj:{},susp:{},sold:{},
   table:S.table.map(function(r){return r.slice()}),cup:S.cupTable.map(function(r){return r.slice()}),cupAlive:true,cupStage:0,
-  fixtures:S.fixtures.map(function(f){return f.slice()}),last:null,xi:S.xi.slice(),bench:S.bench.slice(),trophy:{},res:[]};
+  fixtures:S.fixtures.map(function(f){return f.slice()}),last:null,form:'4-4-2',xi:S.xi.slice(),bench:S.bench.slice(),trophy:{},res:[]};
 }
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(G))}catch(e){}}
 function load(){try{var s=localStorage.getItem(SAVE);if(s){G=JSON.parse(s);return true}}catch(e){}return false}
@@ -100,6 +116,8 @@ function nextCard(){
  return {id:pick(pool).id};
 }
 function week(){
+ // αποκλεισμός από το Κύπελλο: τα επόμενα νοκ άουτ δεν παίζονται
+ while(G.fixtures[G.fi]&&G.fixtures[G.fi][1]==='ko'&&!G.cupAlive)G.fi++;
  sub();save();musicOn();
  var f=fixture();if(!f)return seasonEnd();
  if(G.wk>=CARDS_PER_WEEK){G.wk=0;return training()}
@@ -169,7 +187,25 @@ function showPost(q){
 }
 
 /* ---------- προπόνηση / αγορά / συνέντευξη ---------- */
-var TRAIN=[['tac','Τακτική','Πίνακας, βελάκια, βίντεο. Δεχόμαστε λιγότερα.'],['fit','Φυσική κατάσταση','Ανηφόρες μέχρι να βγάλουν την ψυχή τους. Δυνατό τελευταίο τέταρτο.'],['set','Στημένα','Ο Ντεσπόντοφ σεντράρει, ο Ζίβκοβιτς εκτελεί, οι άλλοι κοιτάνε. Περισσότερα γκολ από κόρνερ και φάουλ.'],['rest','Ξεκούραση','Σάουνα και τάβλι. Γυρίζει ένας τραυματίας νωρίτερα, τα αποδυτήρια χαίρονται.']];
+var TRAIN=[['tac','Τακτική','Πίνακας, βελάκια, βίντεο. Δεχόμαστε λιγότερα.'],['fit','Φυσική κατάσταση','Ανηφόρες μέχρι να βγάλουν την ψυχή τους. Δυνατό τελευταίο τέταρτο.'],['set','Στημένα','Ο Ντεσπόντοφ σεντράρει, ο Ζίβκοβιτς εκτελεί, οι άλλοι κοιτάνε. Περισσότερα γκολ από κόρνερ και φάουλ.'],['rest','Ξεκούραση','Σάουνα και τάβλι. Γυρίζει ένας τραυματίας νωρίτερα, τα αποδυτήρια χαίρονται.'],
+ ['press','Πρέσινγκ ψηλά','Κλέβουμε την μπάλα στο μισό τους. Περισσότερες φάσεις μπροστά, λίγο πιο ανοιχτοί πίσω.'],['fin','Τελειώματα','Σουτ μέχρι να σκοτεινιάσει. Οι επιθετικοί πιο εύστοχοι.'],
+ ['vid','Ανάλυση αντιπάλου','Δύο ώρες βίντεο με τον αντίπαλο. Κάποιοι κοιμήθηκαν, οι υπόλοιποι ξέρουν τι θα κάνει. Λίγο καλύτεροι παντού.'],
+ ['open','Ανοιχτή προπόνηση στην Τούμπα','Ο κόσμος στις κερκίδες, αυτόγραφα και καπνογόνα. Ανεβαίνει ο κόσμος, βαραίνουν λίγο τα πόδια.'],
+ ['din','Τραπέζι στα αποδυτήρια','Σουβλάκια για όλους, πληρώνει ο σύλλογος. Τα αποδυτήρια δένουν, το ταμείο ελαφραίνει.'],
+ ['b','Μέρα με τη Β΄ ομάδα','Οι μικροί προπονούνται με τους μεγάλους. Η διοίκηση το εκτιμά, ο κόσμος επίσης.'],
+ ['ctr','Αντεπιθέσεις','Μαζευόμαστε και φεύγουμε στον χώρο. Καλύτεροι εκτός έδρας.'],
+ ['pen','Πέναλτι','Ένας ένας στην άσπρη βούλα, με σφυρίγματα από τα μεγάφωνα. Πιο εύστοχοι στα πέναλτι, και στη ρώσικη ρουλέτα του Κυπέλλου.']];
+var TFX={rest:{a:5},open:{k:6,t:2},din:{a:7,t:-4},b:{p:5,k:2}};
+// επιλογές: όσες δεν εμφανίστηκαν την προηγούμενη φορά έχουν προτεραιότητα
+function rot(all,last,n){var fr=all.filter(function(x){return (last||[]).indexOf(x)<0}),old=all.filter(function(x){return (last||[]).indexOf(x)>=0});
+ var sh=function(a){return a.sort(function(){return R()-.5})};return sh(fr).concat(sh(old)).slice(0,n)}
+// επίδραση διάταξης, προπόνησης και συνέντευξης στις πιθανότητες γκολ
+function mods(pF,pA,ph,home){var t=G.train,fm=FORMS[form()];pF*=fm[3];pA*=fm[4];
+ if(t==='tac')pA*=.88;if(t==='fit'&&ph>=5)pF+=.05;if(t==='rest')pF*=.96;
+ if(t==='press'){pF*=1.07;pA*=1.05}if(t==='fin')pF*=1.07;if(t==='vid'){pF*=1.03;pA*=.94}if(t==='open')pF*=.97;
+ if(t==='ctr'&&!home){pF*=1.08;pA*=.95}
+ if(G.press==='tac')pA*=.95;
+ return [pF,pA]}
 function screen(img,title,text,opts,cb){
  // στατική οθόνη επιλογής: μικρή εικόνα δίπλα στο κείμενο, ώστε οι επιλογές να φαίνονται χωρίς σκρολάρισμα
  el(head().replace(/ΩΣ ΤΟ ΜΑΤΣ<b>\d+<\/b>/,'ΠΡΙΝ ΤΟ ΜΑΤΣ')+'<div class="scr"><img src="img/c/'+img+'.webp" alt=""><div><b>'+title+'</b><p>'+text+'</p></div></div><div class="opts">'+opts.map(function(o,i){return '<button data-i="'+i+'"><b>'+o[0]+'</b>'+(o[1]?'<small>'+o[1]+'</small>':'')+'</button>'}).join('')+'</div>');
@@ -177,9 +213,12 @@ function screen(img,title,text,opts,cb){
  [].forEach.call(M.querySelectorAll('.opts button'),function(b){b.onclick=function(){if(done)return;done=true;snd('karta_swipe',.5);cb(+b.dataset.i)}});
 }
 function training(){
- screen('lisi_proponisi','ΠΡΟΠΟΝΗΣΗ','Τι δουλεύουμε αυτή τη βδομάδα, κόουτς;',TRAIN.map(function(t){return [t[1],t[2]]}),function(i){
-  G.train=TRAIN[i][0];
-  if(G.train==='rest'){apply({a:5});var inj=Object.keys(G.inj);if(inj.length)delete G.inj[inj[0]]}
+ var ks=rot(TRAIN.map(function(t){return t[0]}),G.trLast,4);G.trLast=ks;
+ var opts=ks.map(function(k){return TRAIN.filter(function(t){return t[0]===k})[0]});
+ screen('lisi_proponisi','ΠΡΟΠΟΝΗΣΗ','Τι δουλεύουμε αυτή τη βδομάδα, κόουτς;',opts.map(function(t){return [t[1],t[2]]}),function(i){
+  G.train=opts[i][0];
+  if(TFX[G.train])apply(TFX[G.train]);
+  if(G.train==='rest'){var inj=Object.keys(G.inj);if(inj.length)delete G.inj[inj[0]]}
   save();afterTraining()});
 }
 function afterTraining(){
@@ -200,56 +239,83 @@ function market(){
  var opts=offs.map(function(o){var x=OFFX[o[0]];return [x[0]+': '+o[1][2]+' ('+(o[1][1]==='Ε'?'φορ':'χαφ')+')',x[1](o[1][2])]}).concat([['Δεν παίρνουμε κανέναν','Τα αποδυτήρια μένουν όπως είναι.']]);
  screen('gontzareva','ΑΓΟΡΑ ΙΑΝΟΥΑΡΙΟΥ','Άνοιξε η μεταγραφική περίοδος. Έχουμε τρεις προτάσεις στο τραπέζι και η κυρία Γκοντζάρεβα κρατάει το κομπιουτεράκι.',opts,function(i){
   var go=function(){isDerby(fixture())?press():lineup()};
-  if(i<3){var o=offs[i],pl=o[1].slice();if(!pl[3])pl[3]=R()<.5?80:63;S.roster.push(pl);RS[pl[0]]=pl;G.signed=pl;apply(OFFX[o[0]][2]);
+  if(i<3){var o=offs[i],pl=o[1].slice();if(!pl[3])pl[3]=R()<.5?80:63;S.roster.push(pl);RS[pl[0]]=pl;G.signed=pl;G.newSign=pl[0];apply(OFFX[o[0]][2]);
+   // άμεσα διαθέσιμος: παίρνει τη θέση του πιο αδύναμου βασικού της θέσης του, αλλιώς πάει στον πάγκο
+   var wk=G.xi.filter(function(n){return RS[n][1]===pl[1]}).sort(function(a,b){return RS[a][3]-RS[b][3]})[0];
+   if(wk!=null&&RS[wk][3]<=pl[3]){G.xi[G.xi.indexOf(wk)]=pl[0];G.bench.unshift(wk)}else G.bench.unshift(pl[0]);
+   var gkb=G.bench.filter(function(n){return RS[n][1]==='Τ'})[0];G.bench=G.bench.filter(function(n){return n!==gkb}).slice(0,gkb!=null?6:7);if(gkb!=null)G.bench.unshift(gkb);
    toast('Υπέγραψε ο '+pl[2]+'!'+(o[0]==='atzentis'?(pl[3]>70?' Και παίζει μπάλα!':' Το βίντεο είχε καλό μοντάζ…'):''),2400,go)}
   else{apply({a:5});go()}
   save()});
 }
-var PRESS=[['Σεβόμαστε τον αντίπαλο','Ήρεμα, χωρίς δηλώσεις για πρωτοσέλιδα.'],['Πάμε για τη νίκη','Ο κόσμος ανεβαίνει στα κάγκελα. Αν δεν έρθει όμως η νίκη, θα σου το θυμίζουν.'],['Δεν μιλάω','Σηκώνεσαι και φεύγεις. Η διοίκηση δεν το χάρηκε, τα αποδυτήρια το εκτίμησαν.']];
+var PRESS=[['Σεβόμαστε τον αντίπαλο','Ήρεμα, χωρίς δηλώσεις για πρωτοσέλιδα.',{a:4,p:4}],
+ ['Πάμε για τη νίκη','Ο κόσμος ανεβαίνει στα κάγκελα. Αν δεν έρθει όμως η νίκη, θα σου το θυμίζουν.',{k:8},'win'],
+ ['Δεν μιλάω','Σηκώνεσαι και φεύγεις. Η διοίκηση δεν το χάρηκε, τα αποδυτήρια το εκτίμησαν.',{p:-6,a:6}],
+ ['Μιλάω για τη διαιτησία','Δυο κουβέντες για τα σφυρίγματα της προηγούμενης φοράς. Ο κόσμος χειροκροτεί, η διοίκηση μετράει ήδη το πρόστιμο.',{k:6,p:-4,t:-2}],
+ ['Το αφιερώνουμε στον κόσμο','Το ματς είναι για όσους θα είναι στην κερκίδα. Ο κόσμος ανεβαίνει, στα αποδυτήρια κάποιοι αναρωτιούνται ποιος παίζει τελικά.',{k:6,a:-2}],
+ ['Απαντάς στα ιταλικά','Ο μεταφραστής ιδρώνει, οι δημοσιογράφοι γράφουν ό,τι κατάλαβαν. Κανείς δεν θυμώνει, κανείς δεν καταλαβαίνει.',{a:2,p:2}],
+ ['Παινεύεις τους παίκτες','Τους λες έναν έναν με το όνομα. Τα αποδυτήρια πετάνε, αλλά αν χάσουμε θα σου πουν ότι τους φόρτωσες.',{a:7},'praise'],
+ ['Ευχαριστείς τον Πρόεδρο','Για όλα όσα κάνει για την ομάδα. Η διοίκηση χαμογελάει, η κερκίδα λιγότερο.',{p:8,k:-3}],
+ ['Μόνο για το ποδόσφαιρο','Τακτική, αποστάσεις, πρέσινγκ. Οι δημοσιογράφοι βαριούνται, οι παίκτες ξέρουν τι θέλεις. Δεχόμαστε λίγο λιγότερα.',{a:3},'tac']];
+function accO(k){return (FEM[k]?'την ':'τον ')+tn(k).replace(/ς$/,'')}
 function press(){
- screen('lisi_synenteuxi','ΣΥΝΕΝΤΕΥΞΗ ΤΥΠΟΥ','Κόουτς, ντέρμπι με '+(tn(opp(fixture())).replace(/ς$/,''))+'. Ένα σχόλιο για το αυριανό ματς;',PRESS,function(i){
-  if(i===0)apply({a:4,p:4});if(i===1){apply({k:8});G.press='win'}if(i===2)apply({p:-6,a:6});save();lineup()});
+ var o=opp(fixture()),qs=['Κόουτς, ντέρμπι με '+(tn(o).replace(/ς$/,''))+'. Ένα σχόλιο για το αυριανό ματς;','Κόουτς, όλη η πόλη μιλάει για το ντέρμπι με '+accO(o)+'. Τι έχεις να πεις;','Κόουτς, μία ερώτηση, αυτή που μετράει: τι θα γίνει αύριο με '+accO(o)+';'];
+ var ks=rot(PRESS.map(function(x,i){return i}),G.prLast,4);G.prLast=ks;
+ screen('lisi_synenteuxi','ΣΥΝΕΝΤΕΥΞΗ ΤΥΠΟΥ',pick(qs),ks.map(function(i){return PRESS[i]}),function(j){var x=PRESS[ks[j]];
+  apply(x[2]);G.press=x[3]||null;save();lineup()});
 }
 
 /* ---------- αποστολή ---------- */
-function avail(n){return !G.inj[n]&&!(G.susp[n])&&!(RS[n][4]&&G.sold[RS[n][4]])}
+function avail(n){return !longOut(n)&&!G.inj[n]&&!(G.susp[n])&&!(RS[n][4]&&G.sold[RS[n][4]])}
 function lineup(){
  var lost=G.xi.filter(function(n){return !avail(n)});G.xi=G.xi.filter(avail);G.bench=G.bench.filter(avail);
  var f=fixture();
- var h='<div class="lu">'+head().replace(/ΩΣ ΤΟ ΜΑΤΣ<b>\d+<\/b>/,'ΑΠΟΣΤΟΛΗ')+'<h3>ΣΤΗΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ</h3><div class="cnt" id="cnt"></div><div class="row" style="margin:0 0 6px"><button class="go w" id="auto">ΠΡΟΤΑΣΗ</button><button class="go" id="play">ΣΤΟ ΓΗΠΕΔΟ</button></div>';
+ var h='<div class="lu">'+head().replace(/ΩΣ ΤΟ ΜΑΤΣ<b>\d+<\/b>/,'ΑΠΟΣΤΟΛΗ')+'<h3>ΣΤΗΣΕ ΤΗΝ ΑΠΟΣΤΟΛΗ</h3><div class="fm">'+Object.keys(FORMS).map(function(k){return '<button data-f="'+k+'">'+k+'</button>'}).join('')+'</div><p class="fmd" id="fmd"></p><div class="cnt" id="cnt"></div><div class="row lu-go"><button class="go w" id="auto">ΠΡΟΤΑΣΗ</button><button class="go" id="play">ΠΑΙΞΕ ΤΟ ΜΑΤΣ</button><button class="go k" id="simb">ΠΡΟΣΟΜΟΙΩΣΗ</button></div>';
  [['Τ','ΤΕΡΜΑΤΟΦΥΛΑΚΕΣ'],['Α','ΑΜΥΝΤΙΚΟΙ'],['Μ','ΜΕΣΟΙ'],['Ε','ΕΠΙΘΕΤΙΚΟΙ']].forEach(function(pg){
   h+='<div class="pos">'+pg[1]+'</div>';
   S.roster.filter(function(p){return p[1]===pg[0]}).forEach(function(p){var ok=avail(p[0]);
-   h+='<div class="pl'+(ok?'':' inj')+'"><span class="n">'+p[0]+'</span><span class="nm2">'+p[2]+(ok?'':(G.inj[p[0]]?' · τραυματίας':G.susp[p[0]]?' · τιμωρία':' · πουλήθηκε'))+'</span><span class="r">'+p[3]+'</span><button data-n="'+p[0]+'"></button></div>'})});
+   h+='<div class="pl'+(ok?'':' inj')+'"><span class="n">'+p[0]+'</span><span class="nm2">'+p[2]+(ok?'':(longOut(p[0])?' · τραυματίας ως τον Φεβρουάριο':G.inj[p[0]]?' · τραυματίας':G.susp[p[0]]?' · τιμωρία':' · πουλήθηκε'))+'</span><span class="r">'+p[3]+'</span><button data-n="'+p[0]+'"></button></div>'})});
  el(h+'</div>');
- if(lost.length){var why=function(n){return G.inj[n]?'τραυματίας':G.susp[n]?'τιμωρημένος':'πουλήθηκε'};var tx=lost.length===1?'Ο '+RS[lost[0]][2]+' είναι '+why(lost[0])+'. Διάλεξε ποιος θα πάρει τη θέση του στην ενδεκάδα.':'Εκτός: '+lost.map(function(n){return RS[n][2]+' ('+why(n)+')'}).join(', ')+'. Διάλεξε ποιοι θα πάρουν τις θέσεις τους στην ενδεκάδα.';
+ if(lost.length){var why=function(n){return longOut(n)||G.inj[n]?'τραυματίας':G.susp[n]?'τιμωρημένος':'πουλήθηκε'};var tx=lost.length===1?'Ο '+RS[lost[0]][2]+' είναι '+why(lost[0])+'. Διάλεξε ποιος θα πάρει τη θέση του στην ενδεκάδα.':'Εκτός: '+lost.map(function(n){return RS[n][2]+' ('+why(n)+')'}).join(', ')+'. Διάλεξε ποιοι θα πάρουν τις θέσεις τους στην ενδεκάδα.';
   var w=document.createElement('div');w.className='luw';w.textContent=tx;var hh=M.querySelector('.lu h3');hh.parentNode.insertBefore(w,hh.nextSibling)}
+ var note=[];
+ if(G.newSign&&RS[G.newSign]){note.push('Ο '+RS[G.newSign][2]+' υπέγραψε και είναι '+(G.xi.indexOf(G.newSign)>=0?'στην ενδεκάδα':'στον πάγκο')+' από αυτό κιόλας το ματς.');G.newSign=null}
+ if(!G.backShown&&f[0]>='2027-02-01'){G.backShown=1;note.push('Επέστρεψαν από τραυματισμό: '+Object.keys(LONG).map(function(n){return RS[n][2]}).join(', ')+'. Είναι διαθέσιμοι.')}
+ if(note.length){var w2=document.createElement('div');w2.className='luw ok';w2.textContent=note.join(' ');var h2=M.querySelector('.lu h3');h2.parentNode.insertBefore(w2,h2.nextSibling)}
  function paint(){
   [].forEach.call(M.querySelectorAll('.pl button'),function(b){var n=+b.dataset.n;b.className=G.xi.indexOf(n)>=0?'s':G.bench.indexOf(n)>=0?'b':'';b.textContent=G.xi.indexOf(n)>=0?'ΒΑΣΙΚΟΣ':G.bench.indexOf(n)>=0?'ΠΑΓΚΟΣ':'—'});
-  var gk=G.xi.filter(function(n){return RS[n][1]==='Τ'}).length,ok=G.xi.length===11&&gk===1&&G.bench.length<=7;
-  $('cnt').innerHTML='Βασικοί <b>'+G.xi.length+'/11</b> · Πάγκος <b>'+G.bench.length+'/7</b> · Τερματοφύλακας <b>'+gk+'/1</b>';
-  $('play').disabled=!ok;
+  var cn=function(ps){return G.xi.filter(function(n){return RS[n][1]===ps}).length},gk=cn('Τ'),fm=FORMS[form()],ca=cn('Α'),cm=cn('Μ'),ce=cn('Ε');
+  var ok=G.xi.length===11&&gk===1&&G.bench.length<=7&&ca===fm[0]&&cm===fm[1]&&ce===fm[2];
+  var c=function(lb,v,t){return '<span'+(v!==t?' class="bad"':'')+'>'+lb+' <b>'+v+'/'+t+'</b></span>'};
+  $('cnt').innerHTML='Βασικοί <b>'+G.xi.length+'/11</b> · Πάγκος <b>'+G.bench.length+'/7</b><br>'+c('Τερμ.',gk,1)+' · '+c('Αμυντ.',ca,fm[0])+' · '+c('Μέσοι',cm,fm[1])+' · '+c('Επιθ.',ce,fm[2]);
+  [].forEach.call(M.querySelectorAll('.fm button'),function(b){b.className=b.dataset.f===form()?'on':''});$('fmd').textContent=FDESC[form()];
+  $('play').disabled=!ok;$('simb').disabled=!ok;
  }
  [].forEach.call(M.querySelectorAll('.pl button'),function(b){b.onclick=function(){var n=+b.dataset.n,i=G.xi.indexOf(n),j=G.bench.indexOf(n);
   if(i>=0){G.xi.splice(i,1);if(G.bench.length<7)G.bench.push(n)}else if(j>=0){G.bench.splice(j,1);if(G.xi.length<11)G.xi.push(n)}else if(G.xi.length<11)G.xi.push(n);else if(G.bench.length<7)G.bench.push(n);paint()}});
  $('auto').onclick=function(){autoXI();paint()};
  $('play').onclick=function(){save();pickCards()};
+ $('simb').onclick=function(){save();simMatch()};
+ [].forEach.call(M.querySelectorAll('.fm button'),function(b){b.onclick=function(){if(G.form===b.dataset.f)return;G.form=b.dataset.f;autoXI();snd('karta_swipe',.4);paint()}});
  paint();
 }
 function autoXI(){
  var by=function(pos,n){return S.roster.filter(function(p){return p[1]===pos&&avail(p[0])}).sort(function(a,b){return b[3]-a[3]}).slice(0,n).map(function(p){return p[0]})};
- G.xi=by('Τ',1).concat(by('Α',4),by('Μ',4),by('Ε',2));
+ var fm=FORMS[form()];G.xi=by('Τ',1).concat(by('Α',fm[0]),by('Μ',fm[1]),by('Ε',fm[2]));
  var rest=S.roster.filter(function(p){return avail(p[0])&&G.xi.indexOf(p[0])<0}).sort(function(a,b){return b[3]-a[3]});
  G.bench=[rest.filter(function(p){return p[1]==='Τ'})[0]].concat(rest.filter(function(p){return p[1]!=='Τ'}).slice(0,6)).filter(Boolean).map(function(p){return p[0]});
+ // η μεταγραφή του Ιανουαρίου είναι πάντα στην αποστολή, τουλάχιστον στον πάγκο
+ var sg=G.signed&&G.signed[0];if(sg!=null&&RS[sg]&&avail(sg)&&G.xi.indexOf(sg)<0&&G.bench.indexOf(sg)<0){if(G.bench.length>=7)G.bench.pop();G.bench.push(sg)}
 }
 
 /* ---------- ματς ---------- */
+function strength(home){var q=G.xi.reduce(function(s,n){return s+RS[n][3]},0)/11;
+ return S.teams.paok[1]+(q-72)*.3+(G.bars.a-50)/16+(home?3+(G.bars.k-50)/20:0)+(G.press==='win'?2:0)+gauss()*6}
 function inXI(key){return G.xi.some(function(n){return RS[n][4]===key})}
 function match(){
  musicOff();
  var f=fixture(),home=isHome(f),o=opp(f),der=isDerby(f);
- var q=G.xi.reduce(function(s,n){return s+RS[n][3]},0)/11;
- var str=S.teams.paok[1]+(q-72)*.3+(G.bars.a-50)/16+(home?3+(G.bars.k-50)/20:0)+(G.press==='win'?2:0)+gauss()*6;
+ var str=strength(home);
  MT={f:f,home:home,o:o,der:der,ph:0,min:0,mom:0,hist:[],poss:0,possN:0,us:0,them:0,str:str,os:S.teams[o][1],mods:[],form:null,tact:null,red:false,subs:true,ten:false,log:[],hid:G.jok.splice(0),jok:[],jsel:-1,av:JSON.parse(JSON.stringify(G.sel||{})),played:[],fails:[],used:{},scorers:[],busy:0};
  if(G.fl.noJ09)MT.hid=MT.hid.filter(function(j){return j!=='J09'});
  // τζόκερ με χρόνο στο όνομα σκάνε στην ώρα τους: «Πέναλτι στο 90'» στο τελευταίο δεκάλεπτο, «Γκολ από τα αποδυτήρια» στο 46'
@@ -257,7 +323,7 @@ function match(){
  // εκτός έδρας: ποτέ συνθήματα του ΠΑΟΚ, μόνο ο ουδέτερος κόσμος του γηπέδου
  if(home)snd(der?(o==='pao'?'kerkida_touba_pao':o==='ari'?'kerkida_palataki_aris':'kerkida_palataki_ifaisteio'):'kerkida_palataki_ifaisteio',.8);
  drawMatch();
- status('Οι ομάδες βγαίνουν στον αγωνιστικό χώρο. Παίξε μια κάρτα, ή πάτα κατευθείαν σέντρα.');
+ status('Οι ομάδες βγαίνουν στον αγωνιστικό χώρο, ο ΠΑΟΚ με '+form()+'. Παίξε μια κάρτα, ή πάτα κατευθείαν σέντρα.');
  MT.ci=Math.floor(R()*HOMEC.length);
  setTimeout(function(){snd('sfyrixtra_arxi',.9);bgStart(home?HOMEC[MT.ci]:'kerkida_antipaloi',.22)},1800);
 }
@@ -297,7 +363,8 @@ function pickCards(){
   var h=head().replace(/ΩΣ ΤΟ ΜΑΤΣ<b>\d+<\/b>/,'ΚΑΡΤΕΣ')+'<div class="pk-h"><b>ΔΙΑΛΕΞΕ ΤΙΣ ΚΑΡΤΕΣ ΓΙΑ ΤΟ ΜΑΤΣ</b><span id="pkc">'+tot+' / '+need+'</span></div>'+
    '<p class="pk-r">Παίρνεις '+need+' κάρτες στο ματς. Αν μια κάρτα πετύχει, γυρίζει στο χέρι σου. Αν δεν πετύχει, μένει εκτός για 3 ματς.</p><div class="pk">';
   Object.keys(TACT).forEach(function(k){var own=G.hand[k]||0,c=coolOf(k),n=sel[k]||0;
-   var lock=!own,note=lock?(c?'Ξανά διαθέσιμη σε '+c.n+' '+(c.n===1?'ματς':'ματς'):'Δεν την έχεις'):(TWIN[TGOAL[k]]+(own>1?' · έχεις '+own:''));
+   var fx0=fixture(),nop=k==='T12'&&!isHome(fx0)?'Εκτός έδρας: δεν παίζεται σε αυτό το ματς.':'';
+   var lock=!own,note=lock?(c?'Ξανά διαθέσιμη σε '+c.n+' '+(c.n===1?'ματς':'ματς'):'Δεν την έχεις'):(TWIN[TGOAL[k]]+(own>1?' · έχεις '+own:''))+(nop&&!lock?'</small><small class="nop">'+nop:'');
    h+='<button class="pk-c'+(n?' on':'')+(lock?' lock':'')+'" data-k="'+k+'"><img src="img/k/'+k+'.webp" alt=""><span><b>'+TACT[k]+'</b><i>'+TDESC[k]+'</i><small>'+note+'</small></span>'+(n?'<em>'+(n>1?'×'+n:'✓')+'</em>':'')+'</button>'});
   el(h+'</div><div class="row"><button class="go" id="pkgo"'+(tot<need?' disabled':'')+'>ΣΤΟ ΓΗΠΕΔΟ</button></div>');
   [].forEach.call(M.querySelectorAll('.pk-c'),function(b){b.onclick=function(){var k=b.dataset.k,own=G.hand[k]||0;if(!own)return;var n=sel[k]||0;
@@ -383,7 +450,7 @@ function drawMom(){
  var m=MT.mom,fl=$('mfl'),bl=$('mbl'),tx=$('mtx');if(!fl)return;
  var x=50+m*.46;bl.style.left=x+'%';
  if(m>=0){fl.style.left='50%';fl.style.width=(m*.46)+'%';fl.className='pfill us'}else{fl.style.left=x+'%';fl.style.width=(-m*.46)+'%';fl.className='pfill th'}
- tx.textContent=m>55?'ΠΙΕΖΕΙ Ο ΠΑΟΚ':m>20?'ΕΠΙΘΕΣΗ ΠΑΟΚ':m<-55?'ΠΙΕΣΗ ΣΤΗΝ ΑΜΥΝΑ ΜΑΣ':m<-20?'ΕΠΙΘΕΣΗ ΑΝΤΙΠΑΛΟΥ':'ΜΠΑΛΑ ΣΤΗ ΜΕΣΗ';
+ tx.textContent=m>55?'ΠΙΕΖΕΙ Ο ΠΑΟΚ':m>20?'ΕΠΙΘΕΣΗ ΠΑΟΚ':m<-55?'ΠΙΕΖΕΙ Ο ΑΝΤΙΠΑΛΟΣ':m<-20?'ΕΠΙΘΕΣΗ ΑΝΤΙΠΑΛΟΥ':'ΜΠΑΛΑ ΣΤΗ ΜΕΣΗ';
  var hs=$('mhs');if(hs){hs.innerHTML='<line x1="0" y1="15" x2="90" y2="15"/>'+MT.hist.map(function(v,i){var hgt=Math.abs(v)/100*14;return '<rect x="'+i+'" width=".8" y="'+(v>=0?15-hgt:15)+'" height="'+hgt+'" class="'+(v>=0?'u':'t')+'"/>'}).join('')}
  var pu=MT.possN?Math.round(MT.poss/MT.possN):50;if($('mpu')){$('mpu').textContent=pu+'%';$('mpt').textContent=(100-pu)+'%'}
 }
@@ -397,7 +464,7 @@ function phase(){
  if(G.fl.force==='win'){pF=.45;pA=.02}if(G.fl.force==='loss'){pF=.03;pA=.42}
  MT.mods=MT.mods.filter(function(m){if(m.f)pF=m.f(pF,'F');if(m.a)pA=m.a(pA,'A');m.n--;return m.n>0||m.n<-50});
  if(MT.form==='T09'){pA*=.6;pF*=.7}
- if(G.train==='tac')pA*=.88;if(G.train==='fit'&&MT.ph>=5)pF+=.05;if(G.train==='rest')pF*=.96;
+ var md=mods(pF,pA,MT.ph,MT.home);pF=md[0];pA=md[1];
  if(MT.ten)pA*=1.2;
  var s0=phStart(MT.ph),s1=phStart(MT.ph+1),len=s1-s0,rm=function(){return s0+2+Math.floor(R()*(len-2))};
  var jhere=Object.keys(MT.jt).filter(function(j){return MT.jt[j]===MT.ph+1});
@@ -439,10 +506,12 @@ function phaseEnd(){
  $('nx').disabled=false;$('nx').textContent=MT.ph===4?'ΔΕΥΤΕΡΟ ΗΜΙΧΡΟΝΟ':'ΕΠΟΜΕΝΟ ΔΕΚΑΛΕΠΤΟ';updHand();
 }
 function lg(t){MT.log.push(t)}
+// καμία σκηνή δύο φορές στο ίδιο ματς (εκτός από τον έλεγχο VAR)
+function seen(im){MT.seen=MT.seen||{};if(MT.seen[im])return true;MT.seen[im]=1;return false}
 // αν ο πρωταγωνιστής του τζόκερ δεν παίζει, το κλειστό φύλλο γίνεται άλλο τζόκερ ίδιου είδους (καλό/κακό)
 function fitJ(j){var pk=JPRO[j];if(!pk||inXI(pk))return j;var good=GOODJ.indexOf(j)>=0;
  var alt=(good?GOODJ.concat(['J12']):BADJ.concat(['J11'])).filter(function(x){return x!==j&&(!JPRO[x]||inXI(JPRO[x]))&&MT.jok.indexOf(x)<0});return alt.length?pick(alt):(good?'J04':'J06')}
-window._dbg=function(){return{G:G,MT:MT,RS:RS}};
+window._dbg=function(){return{G:G,MT:MT,RS:RS,memeFor:memeFor,makePaper:makePaper,paperHTML:paperHTML,setMT:function(x){MT=x},fitPaper:fitPaper}};
 function scorer(){
  if(G.fl.score&&inXI(G.fl.score)&&!MT.usedScore){MT.usedScore=1;return G.xi.filter(function(n){return RS[n][4]===G.fl.score})[0]}
  var pool=[];G.xi.forEach(function(n){var p=RS[n],w=p[1]==='Ε'?6:p[1]==='Μ'?3:p[1]==='Α'?.3:0;if(p[4]==='kenny')w=0;if(G.fl.chance&&p[4]===G.fl.chance)w+=5;if(p[4]==='baba')w=1.2;for(var i=0;i<w*10;i++)pool.push(n)});
@@ -492,19 +561,20 @@ function penTaker(){if(inXI('chalov')&&R()<.35)return xiKey('chalov');return xiK
 function run(ev,cb){
  if(!ev.length)return cb();
  var e=ev.shift(),next=function(){updSB();updLog();run(ev,cb)};
+ if(e.us||e.miss||e.pen)MT.ch=(MT.ch||0)+1;if(e.them||e.tmiss)MT.tch=(MT.tch||0)+1;
  if(e.j)return joker(e.j,e.m,next);
  if(e.pen){var tk=G.fl.kenny_pen&&inXI('kenny');lg(e.m+"' Πέναλτι για τον ΠΑΟΚ!");MT.mom=95;drawMom();
   if(tk){G.fl.kenny_pen=0;if(R()<.5){lg(e.m+"' Ο Κένι το χάνει!");apply({k:-15});return show('','Ο Κένι πήρε την μπάλα για το πέναλτι και την έστειλε στην κερκίδα.','ooh_xameni',3000,next)}return kennyEnd()}
   var pt=(e.tk&&xiKey(e.tk))||penTaker(),pk=RS[pt][4]||'';
-  if(R()<.78)return goalUs(pk,e.m,next,RS[pt][2]+' (πέναλτι)');
+  if(R()<(G.train==='pen'?.9:.78))return goalUs(pk,e.m,next,RS[pt][2]+' (πέναλτι)');
   lg(e.m+"' Ο "+RS[pt][2]+' χάνει το πέναλτι!');
-  if(pk==='chalov')return show('img/r/R04.webp','Ο Τσάλοφ χάνει το πέναλτι.','ooh_xameni',4500,next);
+  if(pk==='chalov'&&!seen('R04'))return show('img/r/R04.webp','Ο Τσάλοφ χάνει το πέναλτι.','ooh_xameni',4500,next);
   snd('ooh_xameni',1);status('Ο '+RS[pt][2]+' χάνει το πέναλτι.');return next()}
  if(e.us){var n=scorer(),key=RS[n][4]||'',nm=RS[n][2];if(e.set){var sp=G.xi.filter(function(x){return RS[x][4]==='despodov'||RS[x][4]==='zivko'||RS[x][4]==='michailidis'});if(sp.length){n=pick(sp);key=RS[n][4];nm=RS[n][2]+' (στημένο)'}}
   if(G.fl.kenny_start&&inXI('kenny')&&R()<.08)return kennyEnd();
   return goalUs(key,e.m,next,nm)}
  if(e.miss){
-  if(inXI('ndiaye')&&R()<.35){lg(e.m+"' Ο Εντιαγέ το χάνει από ένα μέτρο!");return show('img/r/R05.webp','Ο Εντιαγέ το χάνει από ένα μέτρο. Πώς;','ooh_xameni',4500,next)}
+  if(inXI('ndiaye')&&R()<.35&&!seen('R05')){lg(e.m+"' Ο Εντιαγέ το χάνει από ένα μέτρο!");return show('img/r/R05.webp','Ο Εντιαγέ το χάνει από ένα μέτρο. Πώς;','ooh_xameni',4500,next)}
   var mn2=RS[scorer()][2];lg(e.m+"' Ευκαιρία: "+mn2+', άουτ.');snd('ooh_xameni',.7);status(e.m+"' Ευκαιρία για τον ΠΑΟΚ, ο "+mn2+' τη στέλνει άουτ.');return next()}
  if(e.tmiss){var gs=gkIs('monastirlis')?'Ο Μοναστηρλής':G.xi.filter(function(n){return RS[n][1]==='Τ'}).map(function(n){return 'Ο '+RS[n][2]})[0]||'Ο τερματοφύλακάς μας';
   lg(e.m+"' Φάση στην περιοχή μας, "+gs.replace('Ο ','ο ')+' σώζει.');status(e.m+"' "+gs+' σώζει.');return next()}
@@ -528,7 +598,7 @@ function goalUs(key,m,cb,nm){
  var img=GOALR[key];var spec=/\((πέναλτι|κόρνερ)\)/.test(nm);
  if(key==='despodov')img=(/στημένο/.test(nm)||(G.fl.fk&&!spec&&R()<.5))?'R02':null;
  if(spec&&img==='R23')img=null;
- if(img){MT.lastGoalImg='img/r/'+img+'.webp';crowd(true,true);return show('img/r/'+img+'.webp','ΓΚΟΛ! '+nm+' στο '+m+"'",'',4500,after)}
+ if(img&&!seen(img)){MT.lastGoalImg='img/r/'+img+'.webp';crowd(true,true);return show('img/r/'+img+'.webp','ΓΚΟΛ! '+nm+' στο '+m+"'",'',4500,after)}
  goalCard(true,nm,m,after);
 }
 function goalThem(m,cb){
@@ -539,7 +609,8 @@ function goalThem(m,cb){
    if(!off&&MT.jok.indexOf('J04')>=0&&!MT.j08){MT.j08=1;return show('img/k/J08.webp','«Δεν ήθελε η Παναγιά»','',4500,cb)}cb()})};
  // σκηνή μόνο με όσους είναι σίγουρα παρόντες, και όχι σε κάθε γκολ
  var opts=['R09'];if(gkIs('monastirlis'))opts.push('R10');if(inXI('zivko'))opts.push('R11');if(inXI('baba'))opts.push('R25');
- if(R()<.4)return show('img/r/'+pick(opts)+'.webp','Γκολ '+tna(MT.o)+' στο '+m+"'.",MT.home?'giouxa_7s':'gkol_mikro_gipedo',4500,after);
+ opts=opts.filter(function(x){return !(MT.seen||{})[x]});
+ if(opts.length&&R()<.4){var oi=pick(opts);seen(oi);return show('img/r/'+oi+'.webp','Γκολ '+tna(MT.o)+' στο '+m+"'.",MT.home?'giouxa_7s':'gkol_mikro_gipedo',4500,after)}
  goalCard(false,up(tn(MT.o)),m,after);
 }
 function joker(j,m,cb){
@@ -549,11 +620,11 @@ function joker(j,m,cb){
   if(j==='J03')return run([{pen:1,m:90,tk:'zivko'}],cb);
   if(j==='J04'){MT.mods.push({n:2,f:function(p){return Math.min(.6,p+.25)}});return cb()}
   if(j==='J10'){var cn=xiKey('despodov')||scorer();return goalUs(RS[cn][4]||'',m,cb,RS[cn][2]+' (κόρνερ)')}
-  if(j==='J05'){MT.them++;updSB();var og=inXI('kamara');lg(m+"' Αυτογκόλ"+(og?' του Καμαρά':'')+'.');if(og)return show('img/r/R06.webp','Αυτογκόλ του Καμαρά.','giouxa_7s',4500,cb);return goalCard(false,'ΑΥΤΟΓΚΟΛ',m,cb)}
+  if(j==='J05'){MT.them++;updSB();var og=inXI('kamara');lg(m+"' Αυτογκόλ"+(og?' του Καμαρά':'')+'.');if(og&&!seen('R06'))return show('img/r/R06.webp','Αυτογκόλ του Καμαρά.','giouxa_7s',4500,cb);return goalCard(false,'ΑΥΤΟΓΚΟΛ',m,cb)}
   if(j==='J06'||j==='J09')return goalThem(m,cb);
   if(j==='J07'){var st=G.xi.filter(function(n){return RS[n][1]!=='Τ'});var v=pick(st),key=RS[v][4];G.inj[v]=2;lg(m+"' Τραυματισμός: "+RS[v][2]+'.');if(!MT.subs)MT.ten=true;status('Τραυματισμός: '+RS[v][2]+'.');
-   if(key==='meite')return show('img/r/R07.webp','Ο Μεϊτέ πιάνει τον μηρό του.','ooh_xameni',4500,cb);
-   if(key==='michailidis')return show('img/r/R26.webp','Ο Μιχαηλίδης πιάνει το πίσω μέρος του ποδιού.','ooh_xameni',4500,cb);
+   if(key==='meite'&&!seen('R07'))return show('img/r/R07.webp','Ο Μεϊτέ πιάνει τον μηρό του.','ooh_xameni',4500,cb);
+   if(key==='michailidis'&&!seen('R26'))return show('img/r/R26.webp','Ο Μιχαηλίδης πιάνει το πίσω μέρος του ποδιού.','ooh_xameni',4500,cb);
    return cb()}
   if(j==='J11'){if(MT.us>0){MT.us--;updSB();lg('VAR: ακυρώνεται γκολ μας.')}return cb()}
   cb()};
@@ -564,18 +635,32 @@ function joker(j,m,cb){
 function kennyEnd(){MT.dead=1;allStop(400);snd('gkol_megalo_gipedo',1);setTimeout(function(){snd('kerkida_megale_paok',.9)},2500);MT.us++;wipe();
  endPaper('img/r0/R24.webp','Σκόραρε ο Κένι!','Ο Κένι σκόραρε. Μετά από αυτό δεν έχει νόημα να παίξει κανείς τίποτα άλλο. Η μάνα του κλείνει ήδη εισιτήριο για το επόμενο.','ΕΙΔΙΚΗ ΕΚΔΟΣΗ','Τα κατάφερες, Λίσι. Το παιχνίδι τελείωσε εδώ.','ΞΑΝΑ ΑΠΟ ΤΗΝ ΑΡΧΗ',start)}
 function endMatch(){
+ var pu0=MT.possN?MT.poss/MT.possN:50;MT.dom=(MT.ch||0)-(MT.tch||0)>=2&&pu0>=52;
  cardEval(true);G.cool=(G.cool||[]).filter(function(c){c.n--;if(c.n<=0){G.hand[c.k]=(G.hand[c.k]||0)+c.c;return false}return true}).concat(MT.fails);
  G.jok=G.jok.concat(MT.hid);MT.hid=[];MT.dead=1;allStop(900);$('bars').style.display='';snd('sfyrixtra_telos',.9);
+ var o=settle(),f=MT.f,res=o.res,cupko=o.cupko,img=o.img,cap=o.cap,pp=o.pp;
+ MT.ph=8;MT.busy=0;updSB();$('hand').style.display='none';$('mrow').remove();var sc2=document.querySelector('.mst');sc2.className='mst fin';sc2.innerHTML='<img src="img/'+((cupko&&img==='R08')||res==='D'?'r0':'r')+'/'+img+'.webp" alt=""><p>'+cap+'</p>';updLog();
+ var fb=firedBy();
+ var r=document.createElement('div');r.className='row';r.innerHTML=fb?'<button class="go k" id="nxt">ΣΥΝΕΧΕΙΑ</button>':'<button class="go w" id="tbl">ΒΑΘΜΟΛΟΓΙΑ</button><button class="go w" id="fpb">ΠΡΩΤΟΣΕΛΙΔΟ</button><button class="go" id="nxt">ΣΥΝΕΧΕΙΑ</button>';M.appendChild(r);
+ if($('tbl'))$('tbl').onclick=table;
+ if($('fpb'))$('fpb').onclick=function(){musicOn();paper(pp,week)};
+ save();
+ $('nxt').onclick=function(){if(fb)return fired(fb);if(cupko&&G.trophy.cup&&!G.cupShown){G.cupShown=1;return trophy('cup')}week()};
+}
+// αποτέλεσμα, μπάρες, βαθμολογία, κύπελλο, πρωτοσέλιδο: κοινό για ματς και προσομοίωση
+function settle(){
  var f=MT.f,res=MT.us>MT.them?'W':MT.us<MT.them?'L':'D',cupko=f[1]==='ko';
- if(cupko&&res==='D'){var win=R()<(G.fl.gk==='monastirlis'?.68:.5);res=win?'W':'L';lg('Πέναλτι: '+(win?'ο ΠΑΟΚ προκρίνεται!':'αποκλεισμός.'));if(win&&G.fl.gk)setTimeout(function(){},0)}
+ if(cupko&&res==='D'){var win=R()<(G.fl.gk==='monastirlis'?.68:.5)+(G.train==='pen'?.1:0);res=win?'W':'L';lg('Πέναλτι: '+(win?'ο ΠΑΟΚ προκρίνεται!':'αποκλεισμός.'));if(win&&G.fl.gk)setTimeout(function(){},0)}
  G.last=res;G.res.push([f[0],tn(f[3]),tn(f[4]),MT.home?MT.us+'-'+MT.them:MT.them+'-'+MT.us,res]);
  var fx=res==='W'?{k:5,a:3,p:3,t:2}:res==='D'?{k:-3,p:-1}:{k:-8,p:-6,a:-3,t:-2};if(f[1]==='lg'){var ps=G.table.map(function(r){return r[0]}).indexOf('paok');}
  if(MT.boo)fx.k=(fx.k||0)-8;
  if(G.fl.promise&&res!=='W')fx.k=(fx.k||0)-15;
- if(G.press==='win'&&res!=='W')fx.k=(fx.k||0)-12;G.press=null;G.train=null;
+ if(G.press==='win'&&res!=='W')fx.k=(fx.k||0)-12;if(G.press==='praise'&&res==='L')fx.a=(fx.a||0)-8;G.press=null;G.train=null;
  apply(fx);
  // πρωτάθλημα / κύπελλο
- if(f[1]==='lg')updTable(f,res);
+ if(f[1]==='lg'){var g0=gapTop();updTable(f,res);var g1=gapTop();MT.gapRed=res==='W'&&g0>0&&g1<g0;
+  var rem=G.fixtures.slice(G.fi+1).filter(function(x){return x[1]==='lg'}).length;
+  if(!G.outShown&&g1>3*rem){G.outShown=1;MT.outNow=1}}
  if(f[1]==='cup')updCup(res);
  if(cupko){if(res==='W'){G.cupStage++;if(G.cupStage>=3)G.trophy.cup=1}else G.cupAlive=false}
  // καθαρισμός σημαιών
@@ -585,13 +670,55 @@ function endMatch(){
  var img=res==='W'?'R08':res==='L'?(MT.home?'R16':'R17'):'R17';
  var cap=(res==='W'?'Νίκη!':res==='D'?'Ισοπαλία.':'Ήττα.')+(MT.scorers.length?' Σκόρερ: '+MT.scorers.join(', ')+'.':'');
  var pimg=MT.scorers.length&&res!=='L'?(MT.lastGoalImg||'img/r/'+img+'.webp'):'img/r/'+img+'.webp';var pp=makePaper(f,res,pimg);
- MT.ph=8;MT.busy=0;updSB();$('hand').style.display='none';$('mrow').remove();var sc2=document.querySelector('.mst');sc2.className='mst fin';sc2.innerHTML='<img src="img/'+((cupko&&img==='R08')||res==='D'?'r0':'r')+'/'+img+'.webp" alt=""><p>'+cap+'</p>';updLog();
+ return {res:res,cupko:cupko,img:img,cap:cap,pp:pp};
+}
+
+/* ---------- προσομοίωση: το ματς παίζεται χωρίς εσένα, βλέπεις αποτέλεσμα και στατιστικά ---------- */
+function simMatch(){
+ musicOff();
+ var f=fixture(),home=isHome(f),o=opp(f);
+ MT={f:f,home:home,o:o,der:isDerby(f),ph:8,min:90,us:0,them:0,str:strength(home),os:S.teams[o][1],mods:[],log:[],played:[],fails:[],scorers:[],dead:1,sim:1};
+ var ev=[],sF=0,sA=0;
+ for(var ph=0;ph<8;ph++){
+  var d=MT.str-MT.os;if(d>15)d=15+(d-15)*.4;
+  var pF=clamp(.10+d*.004,.05,.22),pA=clamp(.10-d*.0025,.055,.2);
+  if(G.fl.force==='win'){pF=.45;pA=.02}if(G.fl.force==='loss'){pF=.03;pA=.42}
+  var md=mods(pF,pA,ph,home);pF=md[0];pA=md[1];sF+=pF;sA+=pA;
+  var s0=phStart(ph),len=phStart(ph+1)-s0,mn=function(){return s0+1+Math.floor(R()*len)};
+  if(R()<pF||(G.train==='set'&&R()<.05)){var n=scorer(),pen=R()<.1;
+   if(pen&&R()>(G.train==='pen'?.9:.78))ev.push({m:mn(),pm:RS[penTaker()][2]});
+   else ev.push({m:mn(),us:1,nm:RS[n][2]+(pen?' (πέν.)':'')})}
+  if(R()<pA)ev.push({m:mn(),them:1})}
+ ev.sort(function(a,b){return a.m-b.m});
+ ev.forEach(function(e){if(e.us){MT.us++;MT.scorers.push(e.nm.replace(/ \(.*\)/,''));lg(e.m+"' ΓΚΟΛ! "+e.nm)}else if(e.them){MT.them++;lg(e.m+"' Γκολ "+tna(o)+'.')}else lg(e.m+"' Ο "+e.pm+' χάνει πέναλτι.')});
+ // στατιστικά: [ΠΑΟΚ, αντίπαλος]
+ var sh=[MT.us+Math.round(Math.min(sF,1.6)*9+R()*4),MT.them+Math.round(Math.min(sA,1.6)*8+R()*3)],on=[0,1].map(function(i){var g=i?MT.them:MT.us;return g+Math.round((sh[i]-g)*(.25+R()*.15))});
+ var xg=[0,1].map(function(i){var g=i?MT.them:MT.us;return Math.max(.1,g*.32+(sh[i]-g)*.075+(R()-.5)*.4)});
+ var pu=Math.round(clamp(50+(Math.min(sF,1.6)-Math.min(sA,1.6))/8*70+gauss()*4,32,68));
+ var st=[['Κατοχή',pu+'%',(100-pu)+'%',pu,100-pu],['xGoals',xg[0].toFixed(2),xg[1].toFixed(2),xg[0],xg[1]],['Τελικές',sh[0],sh[1]],['Στην εστία',on[0],on[1]],
+  ['Κόρνερ',Math.round(sh[0]*.38+R()*3),Math.round(sh[1]*.38+R()*3)],['Οφσάιντ',Math.floor(R()*4),Math.floor(R()*4)],['Φάουλ',9+Math.floor(R()*8),9+Math.floor(R()*8)],['Κίτρινες',Math.floor(R()*4),Math.floor(R()*4)]];
+ // κάρτες: δεν παίχτηκαν, απλώς μετράνε τα ματς των τιμωρημένων καρτών
+ G.cool=(G.cool||[]).filter(function(c){c.n--;if(c.n<=0){G.hand[c.k]=(G.hand[c.k]||0)+c.c;return false}return true});
+ MT.dom=xg[0]-xg[1]>=.6;
+ var hd=head().replace(/ΩΣ ΤΟ ΜΑΤΣ<b>\d+<\/b>/,'ΠΡΟΣΟΜΟΙΩΣΗ');
+ var r=settle(),res=r.res;
+ allStop(500);snd('sfyrixtra_telos',.9);
+ var L=home?'ΠΑΟΚ':up(tn(f[3])),Rt=home?up(tn(f[4])):'ΠΑΟΚ',a=home?MT.us:MT.them,b=home?MT.them:MT.us;
+ var gl=function(side){return ev.filter(function(e){return side?e.them:e.us}).map(function(e){return '<div>'+(side?up(tn(o)):e.nm)+' '+e.m+"'</div>"}).join('')||'<div>—</div>'};
+ var h='<div class="smx">'+hd+'<div class="sm-sb"><small>ΤΕΛΙΚΟ · ΠΡΟΣΟΜΟΙΩΣΗ</small><div class="sm-t"><b>'+L+'</b><span>'+a+' – '+b+'</span><b>'+Rt+'</b></div>'+
+  '<div class="sm-g"><div>'+(home?gl(0):gl(1))+'</div><div>'+(home?gl(1):gl(0))+'</div></div></div>'+
+  (ev.some(function(e){return e.pm})?'<p class="sm-n">'+ev.filter(function(e){return e.pm}).map(function(e){return e.m+"' Ο "+e.pm+' χάνει πέναλτι.'}).join(' ')+'</p>':'')+
+  (r.cupko&&MT.us===MT.them?'<p class="sm-n">'+MT.log[MT.log.length-1]+'</p>':'')+
+  '<div class="sm-st"><h4>ΣΤΑΤΙΣΤΙΚΑ</h4>'+st.map(function(x){var u=x[3]!=null?x[3]:+x[1],t=x[4]!=null?x[4]:+x[2],tot=u+t||1,l=home?u:t,rr=home?t:u,lv=home?x[1]:x[2],rv=home?x[2]:x[1];
+   return '<div class="sm-r"><span>'+lv+'</span><i>'+x[0]+'</i><span>'+rv+'</span><div class="sm-b"><em class="'+(home?'u':'t')+'" style="width:'+(l/tot*100)+'%"></em><em class="'+(home?'t':'u')+'" style="width:'+(rr/tot*100)+'%"></em></div></div>'}).join('')+'</div>'+
+  '<div class="mst fin"><img src="img/'+((r.cupko&&r.img==='R08')||res==='D'?'r0':'r')+'/'+r.img+'.webp" alt=""><p>'+r.cap+'</p></div>';
  var fb=firedBy();
- var r=document.createElement('div');r.className='row';r.innerHTML=fb?'<button class="go k" id="nxt">ΣΥΝΕΧΕΙΑ</button>':'<button class="go w" id="tbl">ΒΑΘΜΟΛΟΓΙΑ</button><button class="go w" id="fpb">ΠΡΩΤΟΣΕΛΙΔΟ</button><button class="go" id="nxt">ΣΥΝΕΧΕΙΑ</button>';M.appendChild(r);
+ h+='<div class="row">'+(fb?'<button class="go k" id="nxt">ΣΥΝΕΧΕΙΑ</button>':'<button class="go w" id="tbl">ΒΑΘΜΟΛΟΓΙΑ</button><button class="go w" id="fpb">ΠΡΩΤΟΣΕΛΙΔΟ</button><button class="go" id="nxt">ΣΥΝΕΧΕΙΑ</button>')+'</div></div>';
+ el(h);
  if($('tbl'))$('tbl').onclick=table;
- if($('fpb'))$('fpb').onclick=function(){musicOn();paper(pp,week)};
+ if($('fpb'))$('fpb').onclick=function(){musicOn();paper(r.pp,week)};
  save();
- $('nxt').onclick=function(){if(fb)return fired(fb);if(cupko&&G.trophy.cup&&!G.cupShown){G.cupShown=1;return trophy('cup')}week()};
+ $('nxt').onclick=function(){if(fb)return fired(fb);if(r.cupko&&G.trophy.cup&&!G.cupShown){G.cupShown=1;return trophy('cup')}week()};
 }
 function sim(a,b){var d=S.teams[a][1]-S.teams[b][1]+3,ga=0,gb=0;for(var i=0;i<8;i++){if(R()<clamp(.15+d*.007,.04,.4))ga++;if(R()<clamp(.13-d*.006,.03,.35))gb++}return[ga,gb]}
 function row(k){return G.table.filter(function(r){return r[0]===k})[0]}
@@ -609,7 +736,7 @@ function updCup(res){
  G.cup.sort(function(a,b){return b[1]-a[1]});
  var pos=G.cup.map(function(r){return r[0]}).indexOf('paok');
  if(pos<8){var tops=G.cup.slice(0,8).map(function(r){return r[0]}).filter(function(k){return k!=='paok'});
-  S.cupKO.forEach(function(k,i){G.fixtures.push([k[0],'ko',k[1],i%2?pick(tops):'paok',i%2?'paok':pick(tops)])});
+  var ko=tops.slice().sort(function(){return R()-.5});S.cupKO.forEach(function(k,i){var o=ko[i%ko.length];G.fixtures.push([k[0],'ko',k[1],i%2?o:'paok',i%2?'paok':o])});
   G.fixtures.sort(function(a,b){return a[0]<b[0]?-1:1});
   toast('Ο ΠΑΟΚ πέρασε '+(pos+1)+'ος στα νοκ άουτ του Κυπέλλου!',2200)}
  else{G.cupAlive=false;toast('Αποκλεισμός από το Κύπελλο ('+(pos+1)+'η θέση).',2200)}
@@ -641,6 +768,51 @@ var SW=['Ούτε ιώσεις, ούτε ενοχλήσεις, ούτε τίπο
 function fill(t,S1){return t.replace(/\{S\}/g,S1||'Λίσι')}
 var CARI=['anastasiadis','baba','banza','bataoulas','chalov','chatsidis','despodov','kamara','kenny','meite','michailidis','monastirlis','mythou','ndiaye','pelkas','taison','zafeiris','zivko'];
 function nrep(a,k){var l=(G.lastP||{})[k],c=a.filter(function(x){return x!==l});var x=pick(c.length?c:a);G.lastP=G.lastP||{};G.lastP[k]=x;return x}
+
+/* ---------- πρωτοσέλιδα Looper5 memes μετά το ματς ---------- */
+// [εικόνα(ες) στο img/p, κεντρικός τίτλος, υπότιτλος]
+var PPM={tsapou:['tsapou','Καλησπέρα από Τσαπού Ευβοίας','Πέρασε από πάνω του ο μεγάλος ΠΑΟΚ.'],
+ ntoumla:['ntoumla','Ντα ντουμλα ντουμλα ντα','Μαντ Ιν Ιτάλια. Προπονητικό masterclass από τον Αλέσιο Λίσι.'],
+ vand:['vandalismoi','Βανδαλισμοί!','Ούτε κανίβαλοι στη ζούγκλα δεν ορμάνε έτσι.'],
+ kerasoume:['kerasoume','Να κεράσουμε;',''],tourkos:['tourkos','Τούρκος είναι.',''],
+ prot:['protathlima','Πρωτάθλημα φέτος ο ΠΑΟΚ',''],
+ fob:['fobero','Είναι φοβερό αυτό που συμβαίνει',''],arr:['arrosta','Άρρωστα όλα εκεί μέσα',''],puc:['puccia','ΘΠΝΕΜ',''],
+ dyn:['dynato','Εμείς, για να ξέρετε, τον ΠΑΟΚ τον θέλουμε δυνατό',''],
+ eti:['eti','Ε τι να κάνουμε',''],
+ xyp:['xypniste2','Ξυπνήστε',''],
+ xypd:['xypniste','Ξυπνήστε',''],
+ mpl:['mplagkara','Μπλαγκαραζούμιο','Αυτή η στάνη, αυτό το τυρί βγάζει.'],
+ stam:['stamata','Σταματααα','Ευκαιρίες, κόντρα ευκαιρίες, αλλά η π@τνα δεν έμπαινε με τίποτα.'],
+ parte:['drama','Πάρτε το αλλιώς','Τον ΠΑΟΚ θέλουμε πρώτο, βρείτε τρόπο.'],
+ tha:['thathatha','Θα θα θα θα...','Είπαν, είπαν, είπαν όλη τη βδομάδα, τελικά ο μεγάλος ΠΑΟΚ δε χάνει με τίποτα.'],
+ ath:['athniani','Ωωω Ατηνιάνι.','Έχουμε δρόμο ακόμα να διαβούμε, ενίσχυση στο ρόστερ ΑΜΕΣΑ.'],
+ ker:['kerase','Κέρασέ τον να σταματήσει','Φλύαρος ο ΠΑΟΚ, φοβήθηκε υπερβολικά τον αντίπαλο, μπορούσε άνετη νίκη.'],
+ edo:['edo','Εδώ είμαστε',''],
+ // γκέλες με μικρότερους: η εικόνα λέει το αστείο μόνη της, χωρίς τίτλο
+ ntemek:['ntemek','',''],kalokairi:['kalokairi','',''],doxa:['doxa','',''],
+ drama:['drama','Τόσο καλοί άνθρωποι, με τόσο μεγάλο δράμα',''],
+ maio:['maio','Τον Μάιο θα \'μαστε καλά','']};
+// βαθμοί που μας χωρίζουν από την κορυφή (0 αν είμαστε πρώτοι)
+function gapTop(){var me=row('paok')[7],top=G.table.filter(function(r){return r[0]!=='paok'}).reduce(function(m,r){return Math.max(m,r[7])},0);return Math.max(0,top-me)}
+function memeFor(f,res){
+ if(MT.outNow)return 'maio';
+ // όμιλος Κυπέλλου: ήττα ή ισοπαλία μπορεί να φέρει ακόμα πρόκριση
+ if(f[1]==='cup'&&res!=='W')return null;
+ var o=opp(f),der=isDerby(f),home=isHome(f);
+ if(res==='W'){var pool=der?['tsapou','ntoumla','vand']:[];
+  if(o==='ari')pool=pool.concat(['kerasoume','tourkos','kerasoume','tourkos']);
+  if(o==='aek')pool=pool.concat(['fob','arr','puc','fob','arr','puc']);
+  if(o==='oly')pool=pool.concat(['dyn','dyn','dyn']);
+  // επί μικρότερου: πάντα το τρολάρισμα «Πρωτάθλημα φέτος», που και που το «Εδώ είμαστε»
+  if(!der)pool=pool.concat(['prot','prot','edo']);else if(MT.gapRed)pool.push('prot');
+  return pool.length?nrep(pool,'meme'):null}
+ // ήττες, και τα στραβά αποτελέσματα (ισοπαλίες με μικρότερο χωρίς να κυριαρχήσουμε) παίρνουν τα memes της ήττας
+ var gk=['ntemek','kalokairi','doxa'],lossHome=['xyp','drama'].concat(gk),lossAway=['mpl','drama'].concat(gk);
+ if(res==='L')return nrep(der?(home?['eti','xypd','drama']:['eti','drama']):home?lossHome:lossAway,'memeL');
+ if(der)return home?nrep(['ath','ker'],'memeD'):'tha';
+ if(MT.dom)return nrep(['stam','stam','stam'].concat(gk),'memeL');
+ return nrep(home?['parte'].concat(lossHome):lossAway,'memeL');
+}
 function makePaper(f,res,img){
  // μόνο σκορ και σκόρερ
  var cnt={},ord=[];MT.scorers.forEach(function(x){x=x.replace(/ \(.*\)/,'');if(!cnt[x]){cnt[x]=0;ord.push(x)}cnt[x]++});
@@ -651,16 +823,23 @@ function makePaper(f,res,img){
  G.papers=G.papers||[];var no=String(G.papers.length+1).padStart(3,'0'),dt=new Date(f[0]);
  var sc=ord.map(function(x){return cnt[x]>1?x+' ('+cnt[x]+')':x});
  var pp={no:no,cap:'Φύλλο Νο '+no+' · '+DAYS[dt.getDay()]+' '+fmtD(f[0]),day:DAB[dt.getDay()]+' '+fmtD(f[0]),simple:1,img:im,
-  h:tn(f[3])+' – '+tn(f[4])+' <span class="nw">'+(MT.home?MT.us+'-'+MT.them:MT.them+'-'+MT.us)+'</span>',
+  h:tn(f[3])+'&nbsp;– '+tn(f[4])+' <span class="nw">'+(MT.home?MT.us+'-'+MT.them:MT.them+'-'+MT.us)+'</span>',
   bt:(f[1]==='lg'?f[2]+'η αγωνιστική':f[2]),bs:sc.length?'Σκόρερ: '+sc.join(', '):'Κανένα γκολ για τον ΠΑΟΚ'};
+ var mk=memeFor(f,res);
+ if(mk){var m=PPM[mk],ims=m[0]?m[0].split('|'):[];pp.meme=mk;pp.h=m[1];pp.sub=m[2];
+  pp.img=ims.length?'img/p/'+pick(ims)+'.webp':'img/r0/'+(res==='W'?'R08':'R17')+'.webp';
+  pp.top=up(tn(f[3]))+' – '+up(tn(f[4]))+' <span class="nw">'+(MT.home?MT.us+'-'+MT.them:MT.them+'-'+MT.us)+'</span>';
+  pp.sc=sc.length?'Σκόρερ ΠΑΟΚ: '+sc.join(', '):''}
  G.papers.push(pp);return pp;
 }
 var DAYS=['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'];
 function paperHTML(pp){
  var h='<div class="lp"><div class="lp-mh"><div class="lp-l"><div class="lp-t">LOOPER<b>5</b></div><div class="lp-u">Η εφημερίδα που γκρέμισε τον τραντελληνισμό</div></div><img src="img/logo.webp" alt=""></div>'+
  '<div class="lp-s"><span>ΦΥΛΛΟ '+pp.no+' · '+(pp.day||'')+'</span><i>ΟΡΓΑΝΟ ΤΗΣ ΚΕΝΤΡΙΚΗΣ ΕΠΙΤΡΟΠΗΣ ΤΗΣ ΑΝΑΡΧΟΑΥΤΟΝΟΜΗΣ ΚΟΛΕΚΤΙΒΑΣ ΛΟΥΠΕΡ 5</i><span>ΤΙΜΗ 1 € Ή ΜΙΑ ΤΥΡΟΠΙΤΑ</span></div>'+
- '<div class="lp-ph'+(pp.img.indexOf('img/c/')>=0?' w':'')+'"><img src="'+pp.img+'" alt=""><h2>'+pp.h+'</h2></div>'+(pp.sub?'<p class="lp-sub">'+pp.sub+'</p>':'');
- if(pp.simple)h+='<div class="lp-bx"><b>'+pp.bt+'</b><span>'+pp.bs+'</span></div>';
+ (pp.meme?'<div class="lp-strip top">'+pp.top+'</div>':'')+
+ '<div class="lp-ph'+(pp.img.indexOf('img/c/')>=0&&!/protathlitis|kypello/.test(pp.img)?' w':'')+(/img\/p\/(tourkos|ntemek|kalokairi|doxa)/.test(pp.img)?' whole':'')+'"><img src="'+pp.img+'" alt=""><h2'+(pp.meme&&pp.h.length>24?' class="lg"':'')+'>'+(pp.h||'')+'</h2></div>'+(pp.sub?'<p class="lp-sub">'+pp.sub+'</p>':'');
+ if(pp.meme){if(pp.sc)h+='<div class="lp-strip bot">'+pp.sc+'</div>'}
+ else if(pp.simple)h+='<div class="lp-bx"><b>'+pp.bt+'</b><span>'+pp.bs+'</span></div>';
  else if(pp.ct){h+='<div class="lp-two"><div class="lp-st"><div class="lp-si"><img src="'+pp.bi+'" alt=""></div><div class="lp-bx"><b>'+pp.bt.replace(/ (\d+-\d+)$/,' <span class="nw">$1</span>')+'</b><span>'+pp.bs+'</span></div></div>'+
   '<div class="lp-st"><div class="lp-si w"><img src="'+pp.ci+'" alt=""></div><div class="lp-bx"><b class="lb">'+pp.ct+'</b><span>'+pp.cs+'</span></div></div></div>'}
  else h+='<div class="lp-bx"><b>'+(pp.bt||'')+'</b><span>'+(pp.bs||pp.line||'')+'</span></div>';
@@ -686,7 +865,7 @@ function fired(bar){
 }
 function trophy(k){
  snd('kerkida_megale_paok',.8);
- endPaper(k==='cup'?'img/c/lisi_kypello.webp':'img/c/lisi_protathlitis.webp',k==='cup'?'Κυπελλούχος!':'Πρωταθλητής!',k==='cup'?'Ο Λίσι σήκωσε την κούπα. Όσοι τον έλεγαν μέρος του προβλήματος, μπορούν να αρχίσουν να γράφουν τις συγγνώμες τους.':'Μαθηματικά γινόταν, και τελικά έγινε. Τα υπόλοιπα θα τα γράψουμε όταν συνέλθουμε.',k==='cup'?'ΚΥΠΕΛΛΟ ΕΛΛΑΔΑΣ':'STOIXIMAN SUPER LEAGUE',k==='cup'?'Το Κύπελλο ήρθε, η σεζόν συνεχίζεται.':'Πρώτη θέση στο τέλος της κανονικής περιόδου.',k==='cup'?'ΣΥΝΕΧΕΙΑ':'ΞΑΝΑ ΑΠΟ ΤΗΝ ΑΡΧΗ',k==='cup'?week:start);
+ endPaper(k==='cup'?'img/c/lisi_kypello.webp':'img/c/lisi_protathlitis.webp',k==='cup'?'ΚΦΟΠ':'ΠΦΟΠ',k==='cup'?'Ο Λίσι σήκωσε την κούπα. Όσοι τον έλεγαν μέρος του προβλήματος, μπορούν να αρχίσουν να γράφουν τις συγγνώμες τους.':'Μαθηματικά γινόταν, και τελικά έγινε. Τα υπόλοιπα θα τα γράψουμε όταν συνέλθουμε.',k==='cup'?'ΚΥΠΕΛΛΟ ΕΛΛΑΔΑΣ':'STOIXIMAN SUPER LEAGUE',k==='cup'?(G.fixtures[G.fi]?'Το Κύπελλο ήρθε, η σεζόν συνεχίζεται.':'Το Κύπελλο ήρθε και κλείνει τη σεζόν.'):'Πρώτη θέση στο τέλος της κανονικής περιόδου.'+(G.trophy.cup?' Και Κυπελλούχος.':''),k==='cup'?'ΣΥΝΕΧΕΙΑ':'ΞΑΝΑ ΑΠΟ ΤΗΝ ΑΡΧΗ',k==='cup'?week:start);
 }
 function seasonEnd(){
  wipe();musicOn();var pos=G.table.map(function(r){return r[0]}).indexOf('paok')+1;
