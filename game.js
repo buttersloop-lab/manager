@@ -763,7 +763,7 @@ function joker(j,m,cb){
  show('img/k/'+j+'.webp'+(j==='J07'||j==='J08'?'':'|flip'),'ΤΖΟΚΕΡ: '+JNAME[j]+'!',(GOODJ.indexOf(j)>=0||j==='J12')?'gkol_mikro_gipedo':'ooh_xameni',4500,body);
 }
 function kennyEnd(){MT.dead=1;allStop(400);snd('gkol_megalo_gipedo',1);setTimeout(function(){snd('kerkida_megale_paok',.9)},2500);MT.us++;wipe();
- endPaper('img/r0/R24.webp','Σκόραρε ο Κένι!','Ο Κένι σκόραρε. Μετά από αυτό δεν έχει νόημα να παίξει κανείς τίποτα άλλο. Η μάνα του κλείνει ήδη εισιτήριο για το επόμενο.','ΕΙΔΙΚΗ ΕΚΔΟΣΗ','Τα κατάφερες, Λίσι. Το παιχνίδι τελείωσε εδώ.','ΞΑΝΑ ΑΠΟ ΤΗΝ ΑΡΧΗ',start)}
+ gc('kenny','Σκόραρε ο Κένι');endPaper('img/r0/R24.webp','Σκόραρε ο Κένι!','Ο Κένι σκόραρε. Μετά από αυτό δεν έχει νόημα να παίξει κανείς τίποτα άλλο. Η μάνα του κλείνει ήδη εισιτήριο για το επόμενο.','ΕΙΔΙΚΗ ΕΚΔΟΣΗ','Τα κατάφερες, Λίσι. Το παιχνίδι τελείωσε εδώ.','ΞΑΝΑ ΑΠΟ ΤΗΝ ΑΡΧΗ',start)}
 function endMatch(){
  var pu0=MT.possN?MT.poss/MT.possN:50;MT.dom=(MT.ch||0)-(MT.tch||0)>=2&&pu0>=52;
  cardEval(true);G.cool=(G.cool||[]).filter(function(c){c.n--;if(c.n<=0){G.hand[c.k]=(G.hand[c.k]||0)+c.c;return false}return true}).concat(MT.fails);
@@ -779,10 +779,13 @@ function endMatch(){
  $('nxt').onclick=function(){if(fb)return fired(fb);if(cupko&&G.trophy.cup&&!G.cupShown){G.cupShown=1;return trophy('cup')}week()};
 }
 // αποτέλεσμα, μπάρες, βαθμολογία, κύπελλο, πρωτοσέλιδο: κοινό για ματς και προσομοίωση
+// στατιστικά GoatCounter (χωρίς cookies)
+function gc(p,t){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:'ev/'+p,title:t||p,event:true})}catch(e){}}
+window._gcStar=function(){gc('star-click','Πάτησε ΑΣΤΕΡΑΚΙΑ FB')};
 function settle(){
  var f=MT.f,res=MT.us>MT.them?'W':MT.us<MT.them?'L':'D',cupko=f[1]==='ko';
  if(cupko&&res==='D'){var win=R()<(G.fl.gk==='monastirlis'?.68:.5)+(G.train==='pen'?.1:0);res=win?'W':'L';lg('Πέναλτι: '+(win?'ο ΠΑΟΚ προκρίνεται!':'αποκλεισμός.'));if(win&&G.fl.gk)setTimeout(function(){},0)}
- G.round=null;G.last=res;G.refBad=!!(MT.refBad||(MT.reds&&MT.reds.length));G.res.push([f[0],tn(f[3]),tn(f[4]),MT.home?MT.us+'-'+MT.them:MT.them+'-'+MT.us,res]);
+ G.round=null;G.last=res;gc('match-'+(MT.sim?'sim':'play'),'Ματς '+(MT.sim?'προσομοίωση':'παίχτηκε'));if(!G.res.length)gc('first-match','Πρώτο ματς');G.refBad=!!(MT.refBad||(MT.reds&&MT.reds.length));G.res.push([f[0],tn(f[3]),tn(f[4]),MT.home?MT.us+'-'+MT.them:MT.them+'-'+MT.us,res]);
  var fx=res==='W'?{k:5,a:3,p:3,t:2}:res==='D'?{k:-3,p:-1}:{k:-8,p:-6,a:-3,t:-2};if(f[1]==='lg'){var ps=G.table.map(function(r){return r[0]}).indexOf('paok');}
  if(MT.boo)fx.k=(fx.k||0)-8;
  if(G.fl.promise&&res!=='W')fx.k=(fx.k||0)-15;
@@ -1029,23 +1032,24 @@ function endPaper(img,h,sub,bt,bs,btn,cb){var f=fixture()||G.fixtures[G.fixtures
  el(paperHTML({no:'ΕΙΔ.',day:DAB[dt.getDay()]+' '+fmtD(f[0]),h:h,sub:sub,img:img,bt:bt,bs:bs})+'<div class="row"><button class="go" id="again">'+btn+'</button></div>'+(cb===start?supportHTML():''));$('again').onclick=cb}
 // στήριξη: όταν μπει σύνδεσμος, εμφανίζεται κουμπί
 var SUPPORT_URL='https://buymeacoffee.com/looper5',FB_POST='https://www.facebook.com/share/1G5J7VFHDY/';
-function supportHTML(){return '<div class="sup"><b>Σας άρεσε;</b><span>Ενισχύστε την προσπάθεια για δεύτερη (και τρίτη και εικοστή τέταρτη) σεζόν</span><a class="go" href="'+FB_POST+'" target="_blank" rel="noopener">★ ΣΤΕΙΛΕ ΑΣΤΕΡΑΚΙΑ ΣΤΟ FACEBOOK</a><small>Πάτα το ★ κάτω από το πόστ του παιχνιδιού</small></div>'}
+function supportHTML(){return '<div class="sup"><b>Σας άρεσε;</b><span>Ενισχύστε την προσπάθεια για δεύτερη (και τρίτη και εικοστή τέταρτη) σεζόν</span><a class="go" href="'+FB_POST+'" target="_blank" rel="noopener" onclick="window._gcStar()">★ ΣΤΕΙΛΕ ΑΣΤΕΡΑΚΙΑ ΣΤΟ FACEBOOK</a><small>Πάτα το ★ κάτω από το πόστ του παιχνιδιού</small></div>'}
 
 var WHY={k:'Ο κόσμος δεν σε θέλει άλλο. Το ΠΑΟΚτσάκι έγραψε το τελευταίο του πόστ για σένα, και δεν ήταν καλό.',a:'Τα αποδυτήρια σε έφαγαν. Ο αρχηγός ζήτησε συνάντηση χωρίς εσένα.',p:'Ο πρόεδρος πήρε τηλέφωνο, και η κουβέντα δεν κράτησε πολύ.',t:'Το ταμείο άδειασε. Η κυρία Γκοντζάρεβα έστειλε τιμολόγιο και για το γραφείο σου.'};
-function fired(bar){
+function fired(bar){gc('fired-'+bar,'Απόλυση: '+bar);
  bgStop();musicOn();snd('sfyrixtra_telos',.8);wipe();
  endPaper('img/c/lisi_box.webp','Καληνύχτα παπατζή!',WHY[bar],'ΑΠΟΛΥΣΗ','Έφτασες ως την '+G.res.length+'η σου αγωνιστική στον πάγκο.','ΞΑΝΑ ΣΤΟΝ ΠΑΓΚΟ',start);
 }
-function trophy(k){
+function trophy(k){gc('trophy-'+k,k==='cup'?'Κύπελλο':'Πρωτάθλημα');
  snd('kerkida_megale_paok',.8);
  endPaper(k==='cup'?'img/c/lisi_kypello.webp':'img/c/lisi_protathlitis.webp',k==='cup'?'ΚΦΟΠ':'ΠΦΟΠ',k==='cup'?'Ο Λίσι σήκωσε την κούπα. Όσοι τον έλεγαν μέρος του προβλήματος, μπορούν να αρχίσουν να γράφουν τις συγγνώμες τους.':'Μαθηματικά γινόταν, και τελικά έγινε. Τα υπόλοιπα θα τα γράψουμε όταν συνέλθουμε.',k==='cup'?'ΚΥΠΕΛΛΟ ΕΛΛΑΔΑΣ':'STOIXIMAN SUPER LEAGUE',k==='cup'?(G.fixtures[G.fi]?'Το Κύπελλο ήρθε, η σεζόν συνεχίζεται.':'Το Κύπελλο ήρθε και κλείνει τη σεζόν.'):(G.po?'Πρώτη θέση στα πλέι οφ.':'Πρώτη θέση στο τέλος της κανονικής περιόδου.')+(G.trophy.cup?' Και Κυπελλούχος.':''),k==='cup'?'ΣΥΝΕΧΕΙΑ':'ΞΑΝΑ ΑΠΟ ΤΗΝ ΑΡΧΗ',k==='cup'?week:start);
 }
-function seasonEnd(){
+function seasonEnd(){gc('season-end','Τέλος σεζόν');
  wipe();musicOn();var T=curTable(),pos=T.map(function(r){return r[0]}).indexOf('paok')+1,cup=G.trophy.cup;
  if(G.po&&G.po.top&&pos===1)return trophy('league');
  // Ευρώπη: 2ος προκριματικά Champions League, 3ος ή Κυπελλούχος Europa League, 4ος ή 5ος Conference League
  var eu=G.po&&G.po.top?(pos===2?3:pos===3?2:1):(G.po&&pos===1?1:0);if(cup&&eu<2)eu=2;
  var plc=G.po?(G.po.top?pos:pos+4):(G.regPos||pos),pl=plc+'η θέση'+(G.po?' στα πλέι οφ':'')+'.';
+ if(eu===3){gc('end-cl','Champions League')}if(eu===2)gc('end-el','Europa League');if(eu===1)gc('end-ecl','Conference');if(!eu)gc('end-survived','Επέζησε');
  if(eu===3)return endPaper('img/c/lisi.webp','Champions League!','Δεύτερη θέση στα πλέι οφ και η σεζόν κλείνει με επιτυχία: ο ΠΑΟΚ παίζει στα προκριματικά του Champions League.','2η ΘΕΣΗ','Έξοδος στα προκριματικά του Champions League.'+(cup?' Και Κυπελλούχος.':''),'ΞΑΝΑ ΑΠΟ ΤΗΝ ΑΡΧΗ',start);
  if(eu===2)return endPaper('img/c/lisi.webp','Not great, not terrible','','EUROPA LEAGUE',(cup&&plc>3?'Κυπελλούχος: έξοδος στα πλέι οφ του Europa League. ':'Έξοδος στα προκριματικά του Europa League. ')+pl,'ΞΑΝΑ ΑΠΟ ΤΗΝ ΑΡΧΗ',start);
  if(eu===1)return endPaper('img/c/paschalis.webp','Πρωτάθλημα του χρόνου ο ΠΑΟΚ','','CONFERENCE LEAGUE','Έξοδος στα προκριματικά του Conference League. '+pl,'ΞΑΝΑ ΑΠΟ ΤΗΝ ΑΡΧΗ',start);
@@ -1058,9 +1062,9 @@ function intro(){
  drawBars();sub();
  el('<div class="intro"><img src="img/c/lisi.webp" alt=""><h1>ΜΗΝ ΕΙΣΑΙ ΜΕΡΟΣ ΤΟΥ ΠΡΟΒΛΗΜΑΤΟΣ.</h1><h2>ΓΙΝΕ Ο ΛΙΣΙ</h2><p>Ο ΠΑΟΚ είναι 4ος με 22 βαθμούς, έντεκα πίσω από την κορυφή. Σέρνε τις κάρτες αριστερά ή δεξιά (ή πάτα τις απαντήσεις), στήσε την αποστολή, παίξε τις κάρτες τακτικής μέσα στο ματς. Αν αδειάσει κάποια μπάρα, πας σπίτι σου.</p><div class="row">'+(has?'<button class="go w" id="cont">ΣΥΝΕΧΕΙΑ</button>':'')+'<button class="go" id="new">ΣΤΟΝ ΠΑΓΚΟ</button></div></div>');
  if(has&&G.signed&&!RS[G.signed[0]]){S.roster.push(G.signed);RS[G.signed[0]]=G.signed}
- if(has)$('cont').onclick=function(){drawBars();week()};
+ if(has)$('cont').onclick=function(){gc('continue','Συνέχεια αποθηκευμένης');drawBars();week()};
  $('new').onclick=start;
 }
-function start(){wipe();fresh();autoXI();drawBars();snd('karta_swipe',.6);week()}
+function start(){gc('start','Νέα καριέρα');wipe();fresh();autoXI();drawBars();snd('karta_swipe',.6);week()}
 fresh();intro();
 })();
