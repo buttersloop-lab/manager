@@ -1029,7 +1029,7 @@ function endPaper(img,h,sub,bt,bs,btn,cb){var f=fixture()||G.fixtures[G.fixtures
  el(paperHTML({no:'ΕΙΔ.',day:DAB[dt.getDay()]+' '+fmtD(f[0]),h:h,sub:sub,img:img,bt:bt,bs:bs})+'<div class="row"><button class="go" id="again">'+btn+'</button></div>'+(cb===start?supportHTML():''));$('again').onclick=cb}
 // στήριξη: όταν μπει σύνδεσμος, εμφανίζεται κουμπί
 var SUPPORT_URL='https://buymeacoffee.com/looper5',FB_POST='https://www.facebook.com/share/1G5J7VFHDY/';
-function supportHTML(){return '<div class="sup"><b>Σας άρεσε;</b><span>Ενισχύστε την προσπάθεια για δεύτερη (και τρίτη και εικοστή τέταρτη) σεζόν</span><a class="go" href="'+FB_POST+'" target="_blank" rel="noopener">★ ΣΤΕΙΛΕ ΑΣΤΕΡΑΚΙΑ ΣΤΟ FACEBOOK</a><small>Πάτα το ★ κάτω από το πόστ του παιχνιδιού</small><a class="bmc" href="'+SUPPORT_URL+'" target="_blank" rel="noopener">ή στήριξε στο Buy Me a Coffee</a></div>'}
+function supportHTML(){return '<div class="sup"><b>Σας άρεσε;</b><span>Ενισχύστε την προσπάθεια για δεύτερη (και τρίτη και εικοστή τέταρτη) σεζόν</span><a class="go" href="'+FB_POST+'" target="_blank" rel="noopener">★ ΣΤΕΙΛΕ ΑΣΤΕΡΑΚΙΑ ΣΤΟ FACEBOOK</a><small>Πάτα το ★ κάτω από το πόστ του παιχνιδιού</small></div>'}
 
 var WHY={k:'Ο κόσμος δεν σε θέλει άλλο. Το ΠΑΟΚτσάκι έγραψε το τελευταίο του πόστ για σένα, και δεν ήταν καλό.',a:'Τα αποδυτήρια σε έφαγαν. Ο αρχηγός ζήτησε συνάντηση χωρίς εσένα.',p:'Ο πρόεδρος πήρε τηλέφωνο, και η κουβέντα δεν κράτησε πολύ.',t:'Το ταμείο άδειασε. Η κυρία Γκοντζάρεβα έστειλε τιμολόγιο και για το γραφείο σου.'};
 function fired(bar){
