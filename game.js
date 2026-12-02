@@ -1028,7 +1028,7 @@ function papers(back){
 function endPaper(img,h,sub,bt,bs,btn,cb){var f=fixture()||G.fixtures[G.fixtures.length-1],dt=new Date(f[0]);
  el(paperHTML({no:'ΕΙΔ.',day:DAB[dt.getDay()]+' '+fmtD(f[0]),h:h,sub:sub,img:img,bt:bt,bs:bs})+'<div class="row"><button class="go" id="again">'+btn+'</button></div>'+(cb===start?supportHTML():''));$('again').onclick=cb}
 // στήριξη: όταν μπει σύνδεσμος, εμφανίζεται κουμπί
-var SUPPORT_URL='';
+var SUPPORT_URL='https://buymeacoffee.com/looper5';
 function supportHTML(){return '<div class="sup"><b>Σας άρεσε;</b><span>Ενισχύστε την προσπάθεια για δεύτερη (και τρίτη και εικοστή τέταρτη) σεζόν</span>'+(SUPPORT_URL?'<a class="go" href="'+SUPPORT_URL+'" target="_blank" rel="noopener">ΣΤΗΡΙΞΕ ΤΟ ΠΑΙΧΝΙΔΙ</a>':'')+'</div>'}
 
 var WHY={k:'Ο κόσμος δεν σε θέλει άλλο. Το ΠΑΟΚτσάκι έγραψε το τελευταίο του πόστ για σένα, και δεν ήταν καλό.',a:'Τα αποδυτήρια σε έφαγαν. Ο αρχηγός ζήτησε συνάντηση χωρίς εσένα.',p:'Ο πρόεδρος πήρε τηλέφωνο, και η κουβέντα δεν κράτησε πολύ.',t:'Το ταμείο άδειασε. Η κυρία Γκοντζάρεβα έστειλε τιμολόγιο και για το γραφείο σου.'};
